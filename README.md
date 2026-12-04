@@ -17,16 +17,18 @@
   ·
   <a href="README_EN.md">English</a>
   ·
-  <a href="https://atomgit.com/gcw_dkdsv0bD/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe"><b>国内高速下载</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip"><b>下载 v1.3.0</b></a>
   ·
-  <a href="https://github.com/s0ng1v/Octans/releases/latest"><b>GitHub Releases</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases"><b>GitHub Releases</b></a>
+  ·
+  <a href="https://github.com/s0ng1v/Octans">上游原版</a>
   ·
   <a href="#支持的品牌与外设">支持外设</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/s0ng1v/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe"><img alt="Download v1.2.32" src="https://img.shields.io/badge/download-v1.2.32-E05D44"></a>
-  <a href="https://github.com/s0ng1v/Octans/releases"><img alt="Total Downloads" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/s0ng1v/Octans/badges/downloads-en.json"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.0" src="https://img.shields.io/badge/download-v1.3.0-E05D44"></a>
+  <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
   <img alt="Idle CPU 0%" src="https://img.shields.io/badge/CPU-0%25-44CC11">
@@ -43,6 +45,13 @@
 
 
 
+> **关于本仓库**：`Trumangary/Octans-truman` 是 **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)** 的个人修改分支（非官方、非商用），基线为上游 `v1.2.32`，在此基础上新增两项能力：
+>
+> 1. **前行者 EWEADN Smart875 机械键盘**支持（2.4G `0C45:FEFE` / 有线 `0C45:8006`）；
+> 2. **任务栏文字电量条**：把「设备名 + 电量 + 充放电状态」常驻在托盘区左侧。
+>
+> 上游原版、官方安装程序与完整设备清单请以 [s0ng1v/Octans](https://github.com/s0ng1v/Octans) 为准。本分支遵循 GPL-3.0，源码同步公开于此仓库。
+
 ## 功能亮点
 
 - **任务栏右下角一眼看电量**：点击面板中任意设备卡片，即可将其直接固定到 Windows 任务栏托盘，支持同时固定多台外设到任务栏。
@@ -54,17 +63,18 @@
 
 ## 下载与安装
 
-推荐直接下载安装程序 **`Octans-Setup-v1.2.32.exe`**，双击一键完成安装（自动配置开机静默启动并支持 Windows 系统标准卸载）：
+本分支发布的是 **免安装便携版**（ZIP，解压即用，含 `Octans.exe` 与 `octans-cli.exe`）。官方安装程序（自带开机自启、开始菜单项与系统标准卸载）请使用上游版本：
 
 | 下载通道 | 说明 | 地址 |
 |---|---|---|
-| **国内高速下载（推荐）** | AtomGit 官方 CDN 免登录直下，国内网络流畅 | [直接下载 Octans-Setup-v1.2.32.exe](https://atomgit.com/gcw_dkdsv0bD/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe) · [全部版本](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
-| **GitHub 官方发布** | 全球主发布页与完整版本归档 | [直接下载 Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe) · [Releases 页面](https://github.com/s0ng1v/Octans/releases/latest) |
+| **本分支 v1.3.0 便携版（推荐）** | 含 Smart875 支持与任务栏文字电量条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.0-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
+| **上游官方安装程序** | 原版功能（不含本分支新增特性），一键安装 | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [国内镜像 AtomGit](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **使用提示**：
-> 1. 首次安装运行后，若任务栏图标被系统折叠进右下角 `^` 箭头内，直接将其拖出到任务栏即可永久常驻显示。
-> 2. 右键面板中的任意设备卡片，可一键固定到任务栏、重命名，或自由切换**设备图标**（鼠标 / 键盘 / 耳机 / 入耳 / 手柄 / 触控笔 / 音箱，支持一键恢复默认）。
-> 3. 当有新版本发布时，主面板右上角会出现「↑ 新版」提示，也可随时在右键菜单点击「关于 Octans → 检查更新」自动下载、校验 SHA256 并静默升级（可在右键菜单关闭「自动检查更新」）。
+> 1. 便携版无安装程序：解压到固定目录后直接运行 `Octans.exe`；如需开机自启，在托盘右键菜单里打开「开机自启」。首次运行若被 SmartScreen 拦截，选择「更多信息 → 仍要运行」（本分支构建未做代码签名）。
+> 2. 首次运行后，若任务栏图标被系统折叠进右下角 `^` 箭头内，直接将其拖出到任务栏即可永久常驻显示。
+> 3. 右键面板中的任意设备卡片，可一键固定到任务栏、重命名，或自由切换**设备图标**（鼠标 / 键盘 / 耳机 / 入耳 / 手柄 / 触控笔 / 音箱，支持一键恢复默认）。
+> 4. 当有新版本发布时，主面板右上角会出现「↑ 新版」提示，也可随时在右键菜单点击「关于 Octans → 检查更新」自动下载、校验 SHA256 并静默升级（可在右键菜单关闭「自动检查更新」）。**注意**：本分支不参与上游自更新，若上游版本号高于当前并提示升级，接受后会覆盖为本分支之外的官方构建、丢失任务栏电量条等新增特性，建议保持「自动检查更新」关闭。
 
 
 
@@ -100,7 +110,7 @@
 ### 技术实现与极致轻量设计
 
 - **纯原生零依赖**：后端协议引擎采用纯 C11，界面采用 Win32 + Direct2D / DirectWrite 轻量软件渲染（彻底避免常驻加载 D3D11 / GPU 驱动模块，同时对非输入窗口解绑 IME 防止输入法 DLL 注入）；无 Electron / Chromium / WebView2 / .NET / `libstdc++` 运行时依赖。
-- **超小体积**：桌面主程序 `Octans.exe` 仅约 **423 KB**，独立命令行工具 `octans-cli.exe` 仅约 **186 KB**。
+- **超小体积**：桌面主程序 `Octans.exe` 仅约 **457 KB**，独立命令行工具 `octans-cli.exe` 仅约 **254 KB**。
 - **按需释放与零静态网络导入**：面板关闭后自动释放离屏缓冲并触发工作集回收；PE 导入表零网络 DLL 静态依赖，仅在检查或下载更新时按需动态加载 `winhttp.dll` 与 `bcrypt.dll` 并在完成后立即卸载。
 
 ### 目录结构
@@ -114,7 +124,7 @@ cli/        独立无头命令行工具（支持 list --json、test-rule、probe
 include/    后端与 UI 稳定 C ABI 头文件与版本定义
 assets/     Octans 品牌视觉资产与多分辨率图标
 installer/  Inno Setup 安装脚本与一键打包脚本
-tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（1831 项断言）
+tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（1918 项断言）
 ```
 
 ### 从源码构建
@@ -122,10 +132,10 @@ tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（
 需要 Windows 10/11 与 LLVM-MinGW (UCRT) 工具链（打包安装程序需 Inno Setup 6）：
 
 ```powershell
-# 一键编译命令行工具、运行 1831 项单元测试并构建 build\Octans.exe
+# 一键编译命令行工具、运行 1918 项单元测试并构建 build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.2.32.exe）
+# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.0.exe，需 Inno Setup 6）
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # 单独编译并预览无硬件 UI Demo

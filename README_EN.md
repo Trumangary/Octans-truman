@@ -17,16 +17,18 @@
   ·
   <b>English</b>
   ·
-  <a href="https://github.com/s0ng1v/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe"><b>Download (v1.2.32)</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip"><b>Download (v1.3.0)</b></a>
   ·
-  <a href="https://atomgit.com/gcw_dkdsv0bD/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe">CN Mirror</a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases">Releases</a>
+  ·
+  <a href="https://github.com/s0ng1v/Octans">Upstream</a>
   ·
   <a href="#supported-brands--devices">Supported Devices</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/s0ng1v/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe"><img alt="Download v1.2.32" src="https://img.shields.io/badge/download-v1.2.32-E05D44"></a>
-  <a href="https://github.com/s0ng1v/Octans/releases"><img alt="Total Downloads" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/s0ng1v/Octans/badges/downloads-en.json"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.0" src="https://img.shields.io/badge/download-v1.3.0-E05D44"></a>
+  <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
   <img alt="Idle CPU 0%" src="https://img.shields.io/badge/CPU-0%25-44CC11">
@@ -43,9 +45,17 @@
 
 ---
 
+> **About this fork**: `Trumangary/Octans-truman` is an unofficial personal fork of **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)**, based on upstream `v1.2.32`, adding two capabilities:
+>
+> 1. **EWEADN Smart875 mechanical keyboard** support (2.4G `0C45:FEFE` / wired `0C45:8006`);
+> 2. **Taskbar text battery strip**: keeps `device name + battery + charging state` docked to the left of the tray area.
+>
+> For the original project, official installer, and the complete device list, see [s0ng1v/Octans](https://github.com/s0ng1v/Octans). This fork remains GPL-3.0 and its source is published here.
+
 ## Highlights
 
 - **At-a-Glance Taskbar Battery**: Click any device card in the panel to pin it directly to the Windows system tray, supporting multiple pinned peripherals simultaneously.
+- **Taskbar text battery strip**: an optional translucent pill docked to the left of the tray, showing `device name + percentage` in plain text, colour-coded by charging state (green with a bolt while charging, amber at ≤40%, red at ≤20%, greyed out when offline). Hover to highlight, click to open the panel, toggle it from the right-click menu.
 - **Ultra-Low Resource Footprint**: Uses **0% CPU** and **< 5 MB RAM** while sitting quietly in the tray, without loading GPU 3D drivers or browser runtimes. Panel buffers are released automatically when hidden, with zero telemetry (performs at most one daily read-only check for public version tags without silent downloads or uploading any data, toggleable in one click from the right-click menu).
 - **Plug-and-Play**: Supports **80+ mainstream brands** of 2.4G wireless mice, keyboards, headsets, and gamepads, automatically tracking USB 2.4G receiver hot-plug events and Windows sleep/wake cycles with no vendor driver software required.
 
@@ -53,17 +63,18 @@
 
 ## Download & Install
 
-Download the installer **`Octans-Setup-v1.2.32.exe`** and double-click to install (supports silent startup at login and standard Windows uninstallation):
+This fork ships a **portable ZIP** (extract and run, contains `Octans.exe` and `octans-cli.exe`). The official installer (with autostart, Start menu entry, and standard uninstall) is available from upstream:
 
 | Channel | Description | Link |
 |---|---|---|
-| **GitHub Releases (Recommended)** | Official global releases & version archive | [Download Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe) · [Releases Page](https://github.com/s0ng1v/Octans/releases/latest) |
-| **CN Mirror (AtomGit)** | High-speed direct download in Mainland China without login | [Download Octans-Setup-v1.2.32.exe](https://atomgit.com/gcw_dkdsv0bD/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe) · [All Releases](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
+| **This fork v1.3.0 (portable, recommended)** | Includes Smart875 support and the taskbar text strip; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.0-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
+| **Upstream official installer** | Stock features (without this fork's additions), one-click install | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [AtomGit mirror](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **Tips**:
-> 1. If Windows hides the newly installed tray icon inside the `^` overflow menu, drag it out to the taskbar once to keep it permanently visible.
-> 2. Right-click any device card in the panel to pin it to the taskbar, rename it, or switch its **device icon** (Mouse / Keyboard / Headset / Earbuds / Gamepad / Stylus / Speaker, with one-click reset to auto).
-> 3. When a new version is available, a subtle **"↑ 新版"** badge appears in the top-right corner of the panel, or open **"About Octans → Check for Updates"** anytime from the right-click menu to automatically download, verify SHA-256, and upgrade silently (auto-check can be toggled off in the context menu).
+> 1. The portable build has no installer: extract to a fixed folder and run `Octans.exe`. Enable startup at login from the tray right-click menu. If SmartScreen blocks the first launch, choose "More info → Run anyway" (these builds are not code-signed).
+> 2. If Windows hides the tray icon inside the `^` overflow menu, drag it out to the taskbar once to keep it permanently visible.
+> 3. Right-click any device card in the panel to pin it to the taskbar, rename it, or switch its **device icon** (Mouse / Keyboard / Headset / Earbuds / Gamepad / Stylus / Speaker, with one-click reset to auto).
+> 4. When a new version is available, a subtle **"↑ 新版"** badge appears in the top-right corner of the panel, or open **"About Octans → Check for Updates"** anytime from the right-click menu to automatically download, verify SHA-256, and upgrade silently (auto-check can be toggled off in the context menu). This fork does not participate in upstream self-update: if upstream ever reports a higher version, accepting it would replace the fork build and drop its additions, so keep auto-check off unless you want stock Octans.
 
 ---
 
@@ -99,7 +110,7 @@ See [docs/当前已支持外设清单.md](docs/当前已支持外设清单.md) f
 ### Architecture & Lightweight Design
 
 - **Pure Native Zero-Dependency Stack**: C11 backend protocol engine with Win32 + Direct2D / DirectWrite lightweight software rendering (avoiding persistent D3D11/GPU module loading and unbinding IME from non-input windows); zero Electron / Chromium / WebView2 / .NET / `libstdc++` runtime dependencies.
-- **Tiny Footprint**: `Octans.exe` is only ~**423 KB**, and the standalone CLI `octans-cli.exe` is ~**186 KB**.
+- **Tiny Footprint**: `Octans.exe` is only ~**457 KB**, and the standalone CLI `octans-cli.exe` is ~**254 KB**.
 - **On-Demand Cleanup & Zero Static Network Imports**: Releases off-screen panel surfaces and trims working set when collapsed; zero static network DLL imports in PE tables (`winhttp.dll` and `bcrypt.dll` are dynamically loaded only during update checks/downloads and immediately unloaded afterward).
 
 ### Repository Layout
@@ -113,7 +124,7 @@ cli/        Standalone headless CLI tool (list --json, test-rule, probe --dump)
 include/    Stable C ABI headers and version definitions
 assets/     Octans brand visual assets and multi-DPI icons
 installer/  Inno Setup script and one-click packaging script
-tests/      Unit tests covering protocol parsing, table lookup, deduplication & ABI (1831 assertions)
+tests/      Unit tests covering protocol parsing, table lookup, deduplication & ABI (1918 assertions)
 ```
 
 ### Build from Source
@@ -121,10 +132,10 @@ tests/      Unit tests covering protocol parsing, table lookup, deduplication & 
 Requires Windows 10/11 and the LLVM-MinGW (UCRT) toolchain (plus Inno Setup 6 for packaging):
 
 ```powershell
-# Build CLI, run all 1831 unit tests, and build build\Octans.exe
+# Build CLI, run all 1918 unit tests, and build build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# Build and package the Windows installer (outputs dist\Octans-Setup-v1.2.32.exe)
+# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.0.exe, requires Inno Setup 6)
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # Build and launch the hardware-free UI preview demo

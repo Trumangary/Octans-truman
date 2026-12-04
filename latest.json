@@ -1,9 +1,9 @@
 {
-  "version": "1.2.32",
-  "notes": "v1.2.32：合入社区 PR #68 主板/系统灯光防误探保护（跳过 HID LampArray 0x0059 与主板 RGB 控制器）与 PR #69 新增小米无线鼠标 4 Pro；新增适配腹灵 FL980 V2 Pro / FL980 V2 / CMK98 / FL750；修复 VGN 蜻蜓 F1 V2 SE 等无线鼠标 2.4G 在线并插线充电时出现双卡片问题（合并单卡并优先显示 2.4G）；修复 RK R98 有线连接偶发搜不到与异常电量问题。",
-  "sha256": "97A74D16D7E11CA352EAAFB18530887DA028B624561E201168FFFE136CB997A3",
-  "download_cn": "https://atomgit.com/gcw_dkdsv0bD/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe",
-  "download_global": "https://github.com/s0ng1v/Octans/releases/download/v1.2.32/Octans-Setup-v1.2.32.exe",
-  "page_cn": "https://atomgit.com/gcw_dkdsv0bD/Octans/releases",
-  "page_global": "https://github.com/s0ng1v/Octans/releases/latest"
+  "version": "1.3.0",
+  "notes": "v1.3.0（本分支 · Trumangary/Octans-truman）：新增前行者 EWEADN Smart875 机械键盘支持（2.4G 0C45:FEFE / 有线 0C45:8006，请求 AA 10 18 → 回包 55 10 18，32 字节帧取电量）；新增任务栏文字电量条，可在托盘区左侧常驻显示「设备名 + 电量 + 充放电状态」。本分支发布为免安装便携版 ZIP，不含安装程序。",
+  "sha256": "EC3CFEB2E4880B7A298FEFA80CBEC14500264ED1C36EE809C13F4296B4B70E3D",
+  "download_cn": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip",
+  "download_global": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip",
+  "page_cn": "https://github.com/Trumangary/Octans-truman/releases",
+  "page_global": "https://github.com/Trumangary/Octans-truman/releases/latest"
 }
