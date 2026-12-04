@@ -2,6 +2,7 @@
 #include "ui_theme.h"
 #include "ui_fonts.h"
 #include "ui_tray.h"
+#include "ui_strip.h"
 #include "ui_panel.h"
 #include "ui_menu.h"
 #include "ui_rename_dlg.h"
@@ -21,6 +22,7 @@ static constexpr UINT_PTR TIMER_STARTUP_TRIM     = 4;
 static constexpr UINT_PTR TIMER_AUTO_UPDATE_BOOT = 5;
 static constexpr UINT_PTR TIMER_AUTO_UPDATE_POLL = 6;
 static constexpr UINT_PTR TIMER_SCAN_WATCHDOG    = 7;
+static constexpr UINT_PTR TIMER_STRIP_TICK       = 8;
 static constexpr uint64_t kAutoUpdateIntervalSec = 86400ULL;
 static octans_device_view_t g_deferred_devices[MAX_DEVICES] = {};
 static size_t g_deferred_count = 0;
@@ -66,6 +68,8 @@ static void LoadUiConfig() {
     g_state.custom_panel_x = _wtoi(pos_w);
     GetPrivateProfileStringW(L"UI", L"PanelPosY", L"0", pos_w, 32, ini);
     g_state.custom_panel_y = _wtoi(pos_w);
+
+    g_state.taskbar_strip = (GetPrivateProfileIntW(L"UI", L"TaskbarStrip", 1, ini) != 0);
 
     g_state.auto_check_updates = (GetPrivateProfileIntW(L"UI", L"AutoCheckUpdates", 0, ini) != 0);
     wchar_t chk_w[32] = {};
@@ -274,6 +278,7 @@ static void SaveUiConfig() {
     _snwprintf(buf, 31, L"%d", g_state.custom_panel_y);
     WritePrivateProfileStringW(L"UI", L"PanelPosY", buf, ini);
 
+    WritePrivateProfileStringW(L"UI", L"TaskbarStrip", g_state.taskbar_strip ? L"1" : L"0", ini);
     WritePrivateProfileStringW(L"UI", L"AutoCheckUpdates", g_state.auto_check_updates ? L"1" : L"0", ini);
     _snwprintf(buf, 31, L"%llu", static_cast<unsigned long long>(g_state.last_update_check_sec));
     WritePrivateProfileStringW(L"UI", L"LastUpdateCheckSec", buf, ini);
@@ -590,6 +595,14 @@ static void CompleteScanTransition() {
     }
 }
 
+/* Single entry point: keep tray icons and the taskbar text strip in lockstep. */
+static void SyncChrome() {
+    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count,
+                g_state.tray_style, g_state.tray_scale);
+    StripSync(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count,
+              g_state.taskbar_strip);
+}
+
 static void CommitDeviceSnapshotNow(const octans_device_view_t *devices, size_t count) {
     bool was_scanning = (g_state.scan_phase == SCAN_ACTIVE || g_state.is_scanning);
     bool was_refreshing = g_state.refresh_pending;
@@ -597,7 +610,7 @@ static void CommitDeviceSnapshotNow(const octans_device_view_t *devices, size_t 
 
     FilterAndStoreDevices(devices, count);
     PanelOnDevicesChanged(g_state.devices, g_state.device_count);
-    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+    SyncChrome();
     if (g_state.active_menu_hwnd && IsWindow(g_state.active_menu_hwnd)) {
         InvalidateRect(g_state.active_menu_hwnd, nullptr, FALSE);
     }
@@ -620,7 +633,7 @@ static void ApplyDeviceSnapshotOnUiThread(const octans_device_view_t *devices, s
         g_state.demo_hooks.on_action == nullptr) {
         FilterAndStoreDevices(devices, count);
         PanelOnDevicesChanged(g_state.devices, g_state.device_count);
-        TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+        SyncChrome();
 
         uint64_t now = GetTickCount64();
         uint64_t elapsed = (now >= g_state.scan_started_ms) ? (now - g_state.scan_started_ms) : 1150ULL;
@@ -724,7 +737,7 @@ void ActionRemoveDevice(const char *device_id) {
     SaveUiConfig();
     PanelOnDevicesChanged(g_state.devices, g_state.device_count);
     PanelOnPinnedChanged();
-    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+    SyncChrome();
 }
 
 void ActionSetDeviceKind(const char *device_id, octans_device_kind_t kind) {
@@ -785,7 +798,7 @@ void ActionSetDeviceKind(const char *device_id, octans_device_kind_t kind) {
 
     PanelOnDevicesChanged(g_state.devices, g_state.device_count);
     PanelOnPinnedChanged();
-    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+    SyncChrome();
 }
 
 void ActionSetDeviceStyle(const char *device_id, int style_or_reset) {
@@ -836,7 +849,7 @@ void ActionSetDeviceStyle(const char *device_id, int style_or_reset) {
     }
 
     PanelOnStyleChanged();
-    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+    SyncChrome();
 }
 
 void ActionSetDeviceScale(const char *device_id, float scale_or_reset) {
@@ -888,7 +901,7 @@ void ActionSetDeviceScale(const char *device_id, float scale_or_reset) {
         }
     }
 
-    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+    SyncChrome();
 }
 
 void ActionSetDeviceAlert(const char *device_id, bool enabled, int threshold) {
@@ -982,7 +995,7 @@ void ActionTogglePinDevice(const char *device_id) {
 
     SaveUiConfig();
     PanelOnPinnedChanged();
-    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+    SyncChrome();
 }
 
 void ActionRenameDeviceInline(int device_index, const wchar_t *raw_name) {
@@ -1019,7 +1032,7 @@ void ActionRenameDeviceInline(int device_index, const wchar_t *raw_name) {
         }
         PanelOnDevicesChanged(g_state.devices, g_state.device_count);
         PanelOnPinnedChanged();
-        TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+        SyncChrome();
     }
 }
 
@@ -1064,7 +1077,7 @@ void ActionPromptRenameDevice(int device_index) {
             }
             PanelOnDevicesChanged(g_state.devices, g_state.device_count);
             PanelOnPinnedChanged(); /* Synchronous immediate repaint */
-            TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+            SyncChrome();
         } else if (g_state.ops.request_refresh) {
             g_state.ops.request_refresh(g_state.backend_ctx);
         }
@@ -1079,7 +1092,7 @@ void ActionToggleTrayStyle(TrayStyle style) {
         g_state.tray_style = style;
         SaveUiConfig();
         PanelOnStyleChanged();
-        TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+        SyncChrome();
     }
 }
 
@@ -1088,8 +1101,14 @@ void ActionSetTrayScale(float scale) {
     if (fabsf(g_state.tray_scale - clamped) >= 0.005f) {
         g_state.tray_scale = clamped;
         SaveUiConfig();
-        TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+        SyncChrome();
     }
+}
+
+void ActionToggleTaskbarStrip() {
+    g_state.taskbar_strip = !g_state.taskbar_strip;
+    SaveUiConfig();
+    SyncChrome();
 }
 
 void ActionSavePanelPosition(int x, int y) {
@@ -1204,7 +1223,7 @@ void ActionSetDemoHooks(const DemoMenuHooks *hooks) {
             g_state.scale_overrides[i].id[0] = '\0';
             g_state.scale_overrides[i].scale = kDefaultTrayScale;
         }
-        TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+        SyncChrome();
     } else {
         g_state.demo_hooks = {};
     }
@@ -1255,6 +1274,7 @@ static void MaybeAutoRefreshEmptyPanelOnShow(bool was_visible) {
 static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     if (g_msg_taskbar_created != 0 && msg == g_msg_taskbar_created) {
         TrayHandleTaskbarCreated();
+        StripHandleTaskbarCreated();
         return 0;
     }
 
@@ -1266,7 +1286,7 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                     g_has_deferred = false;
                     FilterAndStoreDevices(g_deferred_devices, g_deferred_count);
                     PanelOnDevicesChanged(g_state.devices, g_state.device_count);
-                    TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+                    SyncChrome();
                 }
                 CompleteScanTransition();
                 return 0;
@@ -1301,6 +1321,10 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             }
             if (wp == TIMER_AUTO_UPDATE_POLL) {
                 MaybeStartBackgroundUpdateCheck();
+                return 0;
+            }
+            if (wp == TIMER_STRIP_TICK) {
+                StripTick();
                 return 0;
             }
             break;
@@ -1411,7 +1435,8 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             bool dark = (wp != 0);
             g_state.is_dark = dark;
             PanelOnThemeChanged(dark);
-            TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+            StripOnThemeChanged(dark);
+            SyncChrome();
             return 0;
         }
 
@@ -1420,13 +1445,14 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 bool dark = DetectSystemDarkMode();
                 g_state.is_dark = dark;
                 PanelOnThemeChanged(dark);
-                TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+                StripOnThemeChanged(dark);
+                SyncChrome();
             }
             return 0;
         }
 
         case WM_DPICHANGED:
-            TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count, g_state.tray_style, g_state.tray_scale);
+            SyncChrome();
             return 0;
 
         default:
@@ -1535,11 +1561,13 @@ extern "C" int octans_ui_init(const octans_backend_ops_t *ops, void *backend_ctx
     }
 
     TrayInit(st.host_hwnd);
+    StripInit(st.host_hwnd);
     if (st.demo_hooks.on_action == nullptr) {
         SetTimer(st.host_hwnd, TIMER_SCAN_WATCHDOG, 15000u, nullptr);
         SetTimer(st.host_hwnd, TIMER_AUTO_UPDATE_BOOT, 30000u, nullptr);
         SetTimer(st.host_hwnd, TIMER_AUTO_UPDATE_POLL, 21600000u, nullptr);
     }
+    SetTimer(st.host_hwnd, TIMER_STRIP_TICK, 2500u, nullptr);
     st.initialized = true;
     return 0;
 }
@@ -1554,6 +1582,7 @@ extern "C" void octans_ui_shutdown(void) {
     if (st.host_hwnd) {
         KillTimer(st.host_hwnd, TIMER_AUTO_UPDATE_BOOT);
         KillTimer(st.host_hwnd, TIMER_AUTO_UPDATE_POLL);
+        KillTimer(st.host_hwnd, TIMER_STRIP_TICK);
     }
     if (g_bg_update_thread) {
         WaitForSingleObject(g_bg_update_thread, 200u);
@@ -1561,6 +1590,7 @@ extern "C" void octans_ui_shutdown(void) {
         g_bg_update_thread = nullptr;
     }
 
+    StripShutdown();
     TrayShutdown();
     PanelShutdown();
     FontsShutdown();
@@ -1636,6 +1666,7 @@ extern "C" void octans_ui_on_theme_changed(int is_dark_mode) {
         st.is_dark = (is_dark_mode != 0);
         PanelOnThemeChanged(st.is_dark);
         TraySyncAll(st.devices, st.device_count, st.pinned_ids, st.pinned_count, st.tray_style, st.tray_scale);
+        StripSync(st.devices, st.device_count, st.pinned_ids, st.pinned_count, st.taskbar_strip);
     } else if (st.host_hwnd) {
         PostMessageW(st.host_hwnd, WM_APP_THEME_CHANGED, is_dark_mode ? 1 : 0, 0);
     }

@@ -57,6 +57,7 @@ enum HitZone : int {
     HIT_DELETE_DEVICE,
     HIT_AUTOSTART,
     HIT_AUTO_UPDATE,
+    HIT_TASKBAR_STRIP,
     HIT_DEMO_DRAIN,
     HIT_DEMO_CHARGE,
     HIT_DEMO_THEME,
@@ -111,6 +112,8 @@ struct MenuState {
     float auto_target = 0.0f;
     float upd_pos = 0.0f;         /* 0.0 = Off, 1.0 = On */
     float upd_target = 0.0f;
+    float strip_pos = 1.0f;       /* 0.0 = Off, 1.0 = On (taskbar text strip) */
+    float strip_target = 1.0f;
     float alert_pos = 0.0f;       /* 0.0 = Off, 1.0 = On */
     float alert_target = 0.0f;
 
@@ -144,6 +147,7 @@ struct MenuState {
     float div_footer_y = 0.0f;
     D2D1_RECT_F rc_autostart = {};
     D2D1_RECT_F rc_auto_update = {};
+    D2D1_RECT_F rc_taskbar_strip = {};
     float div3_y = 0.0f;
     float demo_label_y = 0.0f;
     D2D1_RECT_F rc_demo[4] = {};
@@ -589,6 +593,7 @@ static void LayoutMenu(MenuState &m) {
         m.div_footer_y = 0.0f;
         m.rc_autostart = {};
         m.rc_auto_update = {};
+        m.rc_taskbar_strip = {};
         m.div3_y = 0.0f;
         for (int i = 0; i < 4; ++i) m.rc_demo[i] = {};
         m.div4_y = 0.0f;
@@ -610,6 +615,8 @@ static void LayoutMenu(MenuState &m) {
     m.rc_autostart = MakeRect(pad, y, w - pad, y + row_h);
     y += row_h + 2.0f;
     m.rc_auto_update = MakeRect(pad, y, w - pad, y + row_h);
+    y += row_h + 2.0f;
+    m.rc_taskbar_strip = MakeRect(pad, y, w - pad, y + row_h);
     y += row_h + 2.0f;
 
     if (m.has_demo) {
@@ -1106,6 +1113,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                 };
                 draw_toggle_row(m.rc_autostart, HIT_AUTOSTART, L"\u5f00\u673a\u81ea\u542f\u52a8", m.auto_pos);
                 draw_toggle_row(m.rc_auto_update, HIT_AUTO_UPDATE, L"\u81ea\u52a8\u68c0\u67e5\u66f4\u65b0", m.upd_pos);
+                draw_toggle_row(m.rc_taskbar_strip, HIT_TASKBAR_STRIP, L"\u4efb\u52a1\u680f\u663e\u793a\u7535\u91cf", m.strip_pos);
 
                 /* 7. Optional Demo Quick Chips (2x2) */
                 if (m.has_demo) {
@@ -1219,6 +1227,7 @@ static void StepMenuAnim(MenuState &m) {
     step_val(m.seg_pos, m.seg_target);
     step_val(m.auto_pos, m.auto_target);
     step_val(m.upd_pos, m.upd_target);
+    step_val(m.strip_pos, m.strip_target);
     step_val(m.alert_pos, m.alert_target);
 
     RepaintMenu(m);
@@ -1266,6 +1275,7 @@ static int HitTestMenu(const MenuState &m, float dx, float dy) {
     if (m.has_app_footer) {
         if (PtInR(m.rc_autostart, dx, dy)) return HIT_AUTOSTART;
         if (PtInR(m.rc_auto_update, dx, dy)) return HIT_AUTO_UPDATE;
+        if (PtInR(m.rc_taskbar_strip, dx, dy)) return HIT_TASKBAR_STRIP;
         if (m.has_demo) {
             if (PtInR(m.rc_demo[0], dx, dy)) return HIT_DEMO_DRAIN;
             if (PtInR(m.rc_demo[1], dx, dy)) return HIT_DEMO_CHARGE;
@@ -1574,6 +1584,12 @@ static LRESULT CALLBACK AppleMenuProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                         StartMenuAnim(*m);
                         break;
                     }
+                    case HIT_TASKBAR_STRIP: {
+                        ActionToggleTaskbarStrip();
+                        m->strip_target = GetState().taskbar_strip ? 1.0f : 0.0f;
+                        StartMenuAnim(*m);
+                        break;
+                    }
                     case HIT_DEMO_DRAIN:
                         ActionRunDemoAction(1);
                         break;
@@ -1716,6 +1732,7 @@ void ShowApplePopoverMenu(HWND owner, int screen_x, int screen_y, int device_ind
     bool auto_on = (st.ops.get_autostart && st.ops.get_autostart(st.backend_ctx) != 0);
     m.auto_pos = m.auto_target = auto_on ? 1.0f : 0.0f;
     m.upd_pos = m.upd_target = st.auto_check_updates ? 1.0f : 0.0f;
+    m.strip_pos = m.strip_target = st.taskbar_strip ? 1.0f : 0.0f;
     bool alert_on = valid_dev ? IsDeviceAlertEnabled(st, st.devices[device_index].id) : false;
     m.alert_pos = m.alert_target = alert_on ? 1.0f : 0.0f;
     LayoutMenu(m);

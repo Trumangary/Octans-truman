@@ -300,6 +300,7 @@ struct UiState {
     uint64_t last_inactive_hide_ms = 0;
     TrayStyle tray_style = TRAY_STYLE_OCTANS;
     float tray_scale = 0.0f;
+    bool taskbar_strip = true;   /* Render device name + battery as a pill left of the notification area */
     bool has_custom_panel_pos = false;
     int custom_panel_x = 0;
     int custom_panel_y = 0;
@@ -407,6 +408,7 @@ void ActionPromptRenameDevice(int device_index);
 void ActionRenameDeviceInline(int device_index, const wchar_t *raw_name);
 void ActionToggleTrayStyle(TrayStyle style);
 void ActionSetTrayScale(float scale);
+void ActionToggleTaskbarStrip();
 void ActionSavePanelPosition(int x, int y);
 void ActionToggleAutostart();
 void ActionToggleAutoCheckUpdates();
