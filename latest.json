@@ -1,7 +1,7 @@
 {
   "version": "1.3.0",
   "notes": "v1.3.0（本分支 · Trumangary/Octans-truman）：新增前行者 EWEADN Smart875 机械键盘支持（2.4G 0C45:FEFE / 有线 0C45:8006，请求 AA 10 18 → 回包 55 10 18，32 字节帧取电量）；新增任务栏文字电量条，可在托盘区左侧常驻显示「设备名 + 电量 + 充放电状态」。本分支发布为免安装便携版 ZIP，不含安装程序。",
-  "sha256": "5E3A279CDB569F29B3B4222144179447EFE56E6E2F1819B0B7B7C0AA678DA077",
+  "sha256": "03DE81180AFC24A0A73F0E8FD94C3652EF69DCBA65BD635673E0FEA008C992F5",
   "download_cn": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip",
   "download_global": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip",
   "page_cn": "https://github.com/Trumangary/Octans-truman/releases",
