@@ -218,6 +218,131 @@ static HICON RenderTrayIcon(
                     1.0f,
                     1.0f
                 );
+            } else if (style == TRAY_STYLE_GAUGE) {
+                /* =====================================================================
+                 * SCHEME 4 (Gauge, Default): Outline device glyph on top + a horizontal
+                 * battery bar gauge underneath. The bar length *is* the charge level and
+                 * the fill follows the familiar green / amber / red severity ramp, so the
+                 * state is readable at tray-icon size without any text.
+                 * ===================================================================== */
+                bool offline = (dev->power_state == OCTANS_PWR_OFFLINE || dev->battery_percent < 0);
+                bool charging = (dev->power_state == OCTANS_PWR_CHARGING);
+                bool full = (dev->power_state == OCTANS_PWR_FULL);
+                float pct = offline
+                    ? 0.0f
+                    : ClampF(static_cast<float>(dev->battery_percent) / 100.0f, 0.0f, 1.0f);
+
+                /* --- bar geometry: bottom band, inset from the icon edges --- */
+                float bar_h = sz * LerpF(0.160f, 0.190f, s01);
+                if (s_extra > 0.0f) bar_h = sz * LerpF(0.190f, 0.210f, s_extra);
+                if (bar_h < 3.4f) bar_h = 3.4f;
+                float bar_w = sz * LerpF(0.80f, 0.92f, s01);
+                if (s_extra > 0.0f) bar_w = sz * LerpF(0.92f, 0.97f, s_extra);
+                float bar_l = (sz - bar_w) * 0.5f;
+                float bar_b = sz - sz * LerpF(0.100f, 0.030f, s01);
+                if (s_extra > 0.0f) bar_b = sz;
+                float bar_t = bar_b - bar_h;
+                float bar_r = bar_h * 0.5f;
+
+                /* --- glyph area: everything above the bar, vertically centred --- */
+                float glyph_top = sz * 0.010f;
+                float glyph_bot = bar_t - sz * LerpF(0.080f, 0.055f, s01);
+                if (glyph_bot - glyph_top < sz * 0.34f) glyph_bot = glyph_top + sz * 0.34f;
+                float glyph_cy = (glyph_top + glyph_bot) * 0.5f;
+                float avail_h = glyph_bot - glyph_top;
+
+                /* Height of each glyph in the 48-unit viewBox expressed in units of half_size,
+                 * so the drawing never collides with the bar underneath. */
+                float v_ratio = 1.55f;
+                switch (dev->kind) {
+                    case OCTANS_DEV_MOUSE:    v_ratio = 1.60f; break;
+                    case OCTANS_DEV_KEYBOARD: v_ratio = 1.00f; break;
+                    case OCTANS_DEV_HEADSET:  v_ratio = 1.35f; break;
+                    case OCTANS_DEV_EARBUDS:  v_ratio = 1.40f; break;
+                    case OCTANS_DEV_GAMEPAD:  v_ratio = 1.15f; break;
+                    case OCTANS_DEV_SPEAKER:  v_ratio = 1.45f; break;
+                    case OCTANS_DEV_STYLUS:   v_ratio = 1.55f; break;
+                    default:                  v_ratio = 1.55f; break;
+                }
+                float glyph_half = sz * LerpF(0.360f, 0.430f, s01);
+                if (s_extra > 0.0f) glyph_half = sz * LerpF(0.430f, 0.470f, s_extra);
+                float h_limited = avail_h / v_ratio;
+                if (h_limited < glyph_half) glyph_half = h_limited;
+
+                D2D1_COLOR_F ink = IsDeviceMuted(*dev)
+                    ? (tb_dark ? HexColor(0xAEAEB2, 0.78f) : HexColor(0x636366, 0.85f))
+                    : (tb_dark ? HexColor(0xFFFFFF, 0.97f) : HexColor(0x1C1C1E, 0.94f));
+                ComPtr<ID2D1SolidColorBrush> ink_brush;
+                rt->CreateSolidColorBrush(ink, ink_brush.Put());
+                if (ink_brush) {
+                    DrawDeviceGlyph(
+                        g_tray.d2d_factory.Get(),
+                        rt.Get(),
+                        ink_brush.Get(),
+                        dev->kind,
+                        cx, glyph_cy,
+                        glyph_half,
+                        true
+                    );
+                }
+
+                /* --- track + fill --- */
+                D2D1_COLOR_F track_col = tb_dark
+                    ? MakeColor(1.0f, 1.0f, 1.0f, 0.32f)
+                    : MakeColor(0.0f, 0.0f, 0.0f, 0.28f);
+                ComPtr<ID2D1SolidColorBrush> track_brush;
+                rt->CreateSolidColorBrush(track_col, track_brush.Put());
+                if (track_brush) {
+                    rt->FillRoundedRectangle(
+                        MakeRoundedRect(MakeRect(bar_l, bar_t, bar_l + bar_w, bar_b), bar_r, bar_r),
+                        track_brush.Get()
+                    );
+                }
+
+                D2D1_COLOR_F fill_col;
+                if (offline) {
+                    fill_col = tb_dark ? HexColor(0x8E8E93, 0.55f) : HexColor(0x8E8E93, 0.65f);
+                } else if (charging || full) {
+                    fill_col = HexColor(0x30D158, 1.0f);
+                } else if (dev->battery_percent <= 20) {
+                    fill_col = HexColor(0xFF3B30, 1.0f);
+                } else if (dev->battery_percent <= 40) {
+                    fill_col = HexColor(0xFF9F0A, 1.0f);
+                } else {
+                    fill_col = tb_dark ? HexColor(0x64D2FF, 1.0f) : HexColor(0x0A84FF, 1.0f);
+                }
+                ComPtr<ID2D1SolidColorBrush> fill_brush;
+                rt->CreateSolidColorBrush(fill_col, fill_brush.Put());
+                if (fill_brush && pct > 0.0f) {
+                    float fill_w = bar_w * pct;
+                    /* Guarantee a legible stub at 1..5% instead of a hairline sliver */
+                    float min_w = bar_h * 1.5f;
+                    if (fill_w < min_w) fill_w = min_w;
+                    rt->FillRoundedRectangle(
+                        MakeRoundedRect(MakeRect(bar_l, bar_t, bar_l + fill_w, bar_b), bar_r, bar_r),
+                        fill_brush.Get()
+                    );
+                }
+
+                /* --- charging bolt, stamped inside the right end of the bar. Drawn twice (a light
+                 * halo underneath, the ink stroke on top) so it stays legible both over the green
+                 * fill and over the empty track — a single flat glyph disappears at 16px. --- */
+                if (charging) {
+                    float bh = bar_h * 1.15f;
+                    float bx = bar_l + bar_w - bar_h * 1.30f;
+                    float by = (bar_t + bar_b) * 0.5f;
+                    ComPtr<ID2D1SolidColorBrush> halo_b, core_b;
+                    rt->CreateSolidColorBrush(
+                        tb_dark ? HexColor(0x000000, 0.55f) : HexColor(0xFFFFFF, 0.90f),
+                        halo_b.Put()
+                    );
+                    rt->CreateSolidColorBrush(
+                        tb_dark ? HexColor(0xFFFFFF, 1.0f) : HexColor(0x101012, 0.95f),
+                        core_b.Put()
+                    );
+                    if (halo_b) DrawLightningBolt(g_tray.d2d_factory.Get(), rt.Get(), halo_b.Get(), bx, by, bh);
+                    if (core_b) DrawLightningBolt(g_tray.d2d_factory.Get(), rt.Get(), core_b.Get(), bx, by, bh * 0.70f);
+                }
             } else if (style == TRAY_STYLE_OCTANS) {
                 /* =====================================================================
                  * SCHEME 1 (Octans, Default): Full-bleed Liquid Silhouette Fill

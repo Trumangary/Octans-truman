@@ -17,7 +17,7 @@
   ·
   <a href="README_EN.md">English</a>
   ·
-  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip"><b>下载 v1.3.0</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip"><b>下载 v1.3.1</b></a>
   ·
   <a href="https://github.com/Trumangary/Octans-truman/releases"><b>GitHub Releases</b></a>
   ·
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.0" src="https://img.shields.io/badge/download-v1.3.0-E05D44"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.1" src="https://img.shields.io/badge/download-v1.3.1-E05D44"></a>
   <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
@@ -40,7 +40,7 @@
 </p>
 
 <p align="center">
-  <img alt="Octans / Nebula / Pulsar 三套样式预览对比" src="assets/screenshots/octans-styles.png" width="100%">
+  <img alt="托盘图标样式预览对比" src="assets/screenshots/octans-styles.png" width="100%">
 </p>
 
 
@@ -48,14 +48,14 @@
 > **关于本仓库**：`Trumangary/Octans-truman` 是 **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)** 的个人修改分支（非官方、非商用），基线为上游 `v1.2.32`，在此基础上新增两项能力：
 >
 > 1. **前行者 EWEADN Smart875 机械键盘**支持（2.4G `0C45:FEFE` / 有线 `0C45:8006`）；
-> 2. **任务栏文字电量条**：把「设备名 + 电量 + 充放电状态」常驻在托盘区左侧。
+> 2. **托盘图标电量进度条**：在托盘图标内以横向进度条直接显示电量，并按充放电状态着色。
 >
 > 上游原版、官方安装程序与完整设备清单请以 [s0ng1v/Octans](https://github.com/s0ng1v/Octans) 为准。本分支遵循 GPL-3.0，源码同步公开于此仓库。
 
 ## 功能亮点
 
 - **任务栏右下角一眼看电量**：点击面板中任意设备卡片，即可将其直接固定到 Windows 任务栏托盘，支持同时固定多台外设到任务栏。
-- **任务栏文字电量条**：可在托盘区左侧常驻一条半透明胶囊，直接显示 `设备名 + 电量`，并按充放电状态着色（充电中绿色闪电、≤40% 琥珀、≤20% 红色、离线灰显）；悬停高亮、单击弹出面板，右键菜单可随时关闭。
+- **托盘图标电量进度条（Gauge 样式，默认）**：在设备轮廓下方绘制一条横向电量条，长度即电量、颜色即状态 —— 充电中 / 满电为绿色（并叠加闪电标记）、正常为蓝色、≤40% 琥珀、≤20% 红色、离线灰显。另有 Octans（液态填充）、Nebula（圆环）、Pulsar（数字）三套样式，可在右键菜单中随时切换。
 - **常驻性能消耗极低**：静默驻留托盘时 0% CPU、< 5 MB 内存，不加载任何显卡 3D 驱动或浏览器内核，闲置自动释放面板内存，全程零遥测（默认每日最多仅只读检查一次公开版本号，绝不静默下载且不上传任何信息，可在右键菜单一键关闭）。
 - **即装即用**：支持 **80+ 主流品牌**的 2.4G 无线鼠标、键盘、耳机与手柄，自动监听 USB 2.4G 接收器热插拔与电脑休眠唤醒，无需运行驱动程序。
 
@@ -67,14 +67,14 @@
 
 | 下载通道 | 说明 | 地址 |
 |---|---|---|
-| **本分支 v1.3.0 便携版（推荐）** | 含 Smart875 支持与任务栏文字电量条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.0-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
+| **本分支 v1.3.1 便携版（推荐）** | 含 Smart875 支持与托盘图标电量进度条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.1-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
 | **上游官方安装程序** | 原版功能（不含本分支新增特性），一键安装 | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [国内镜像 AtomGit](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **使用提示**：
 > 1. 便携版无安装程序：解压到固定目录后直接运行 `Octans.exe`；如需开机自启，在托盘右键菜单里打开「开机自启」。首次运行若被 SmartScreen 拦截，选择「更多信息 → 仍要运行」（本分支构建未做代码签名）。
 > 2. 首次运行后，若任务栏图标被系统折叠进右下角 `^` 箭头内，直接将其拖出到任务栏即可永久常驻显示。
 > 3. 右键面板中的任意设备卡片，可一键固定到任务栏、重命名，或自由切换**设备图标**（鼠标 / 键盘 / 耳机 / 入耳 / 手柄 / 触控笔 / 音箱，支持一键恢复默认）。
-> 4. 当有新版本发布时，主面板右上角会出现「↑ 新版」提示，也可随时在右键菜单点击「关于 Octans → 检查更新」自动下载、校验 SHA256 并静默升级（可在右键菜单关闭「自动检查更新」）。**注意**：本分支不参与上游自更新，若上游版本号高于当前并提示升级，接受后会覆盖为本分支之外的官方构建、丢失任务栏电量条等新增特性，建议保持「自动检查更新」关闭。
+> 4. 当有新版本发布时，主面板右上角会出现「↑ 新版」提示，也可随时在右键菜单点击「关于 Octans → 检查更新」自动下载、校验 SHA256 并静默升级（可在右键菜单关闭「自动检查更新」）。**注意**：本分支不参与上游自更新，若上游版本号高于当前并提示升级，接受后会覆盖为本分支之外的官方构建、丢失托盘电量进度条等新增特性，建议保持「自动检查更新」关闭。
 
 
 
@@ -135,7 +135,7 @@ tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（
 # 一键编译命令行工具、运行 1918 项单元测试并构建 build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.0.exe，需 Inno Setup 6）
+# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.1.exe，需 Inno Setup 6）
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # 单独编译并预览无硬件 UI Demo

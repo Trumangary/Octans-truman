@@ -17,7 +17,7 @@
   ·
   <b>English</b>
   ·
-  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip"><b>Download (v1.3.0)</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip"><b>Download (v1.3.1)</b></a>
   ·
   <a href="https://github.com/Trumangary/Octans-truman/releases">Releases</a>
   ·
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.0" src="https://img.shields.io/badge/download-v1.3.0-E05D44"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.1" src="https://img.shields.io/badge/download-v1.3.1-E05D44"></a>
   <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
@@ -48,14 +48,14 @@
 > **About this fork**: `Trumangary/Octans-truman` is an unofficial personal fork of **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)**, based on upstream `v1.2.32`, adding two capabilities:
 >
 > 1. **EWEADN Smart875 mechanical keyboard** support (2.4G `0C45:FEFE` / wired `0C45:8006`);
-> 2. **Taskbar text battery strip**: keeps `device name + battery + charging state` docked to the left of the tray area.
+> 2. **Tray-icon battery gauge**: draws the charge level as a horizontal bar inside each tray icon, colour-coded by power state.
 >
 > For the original project, official installer, and the complete device list, see [s0ng1v/Octans](https://github.com/s0ng1v/Octans). This fork remains GPL-3.0 and its source is published here.
 
 ## Highlights
 
 - **At-a-Glance Taskbar Battery**: Click any device card in the panel to pin it directly to the Windows system tray, supporting multiple pinned peripherals simultaneously.
-- **Taskbar text battery strip**: an optional translucent pill docked to the left of the tray, showing `device name + percentage` in plain text, colour-coded by charging state (green with a bolt while charging, amber at ≤40%, red at ≤20%, greyed out when offline). Hover to highlight, click to open the panel, toggle it from the right-click menu.
+- **Tray-icon battery gauge (Gauge style, default)**: a horizontal bar under the device glyph whose length *is* the charge level and whose colour *is* the state — green while charging or full (with a bolt marker), blue when normal, amber at ≤40%, red at ≤20%, grey when offline. Three further schemes (Octans liquid fill, Nebula ring, Pulsar digits) remain switchable from the right-click menu.
 - **Ultra-Low Resource Footprint**: Uses **0% CPU** and **< 5 MB RAM** while sitting quietly in the tray, without loading GPU 3D drivers or browser runtimes. Panel buffers are released automatically when hidden, with zero telemetry (performs at most one daily read-only check for public version tags without silent downloads or uploading any data, toggleable in one click from the right-click menu).
 - **Plug-and-Play**: Supports **80+ mainstream brands** of 2.4G wireless mice, keyboards, headsets, and gamepads, automatically tracking USB 2.4G receiver hot-plug events and Windows sleep/wake cycles with no vendor driver software required.
 
@@ -67,7 +67,7 @@ This fork ships a **portable ZIP** (extract and run, contains `Octans.exe` and `
 
 | Channel | Description | Link |
 |---|---|---|
-| **This fork v1.3.0 (portable, recommended)** | Includes Smart875 support and the taskbar text strip; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.0-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.0/Octans-v1.3.0-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
+| **This fork v1.3.1 (portable, recommended)** | Includes Smart875 support and the tray-icon battery gauge; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.1-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
 | **Upstream official installer** | Stock features (without this fork's additions), one-click install | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [AtomGit mirror](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **Tips**:
@@ -135,7 +135,7 @@ Requires Windows 10/11 and the LLVM-MinGW (UCRT) toolchain (plus Inno Setup 6 fo
 # Build CLI, run all 1918 unit tests, and build build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.0.exe, requires Inno Setup 6)
+# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.1.exe, requires Inno Setup 6)
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # Build and launch the hardware-free UI preview demo

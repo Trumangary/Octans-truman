@@ -44,10 +44,13 @@ static constexpr UINT WM_APP_THEME_CHANGED    = WM_APP + 14;
 static constexpr UINT WM_APP_BG_UPDATE_DONE   = WM_APP + 15;
 
 enum TrayStyle : uint8_t {
-    TRAY_STYLE_OCTANS = 0, /* Scheme 1 (Default): Liquid silhouette fill with 3-stop gradient (+ flowing wave in panel) */
+    TRAY_STYLE_OCTANS = 0, /* Scheme 1: Liquid silhouette fill with 3-stop gradient (+ flowing wave in panel) */
     TRAY_STYLE_NEBULA = 1, /* Scheme 2: Classic circular battery ring + sleek outline icons */
-    TRAY_STYLE_PULSAR = 2  /* Scheme 3: 12-segment precision dial (panel) + bold icon with bottom digits (tray) */
+    TRAY_STYLE_PULSAR = 2, /* Scheme 3: 12-segment precision dial (panel) + bold icon with bottom digits (tray) */
+    TRAY_STYLE_GAUGE  = 3  /* Scheme 4 (Default): Flat device glyph + horizontal battery bar gauge underneath */
 };
+
+static constexpr int kTrayStyleCount = 4;
 
 enum MenuMode : uint8_t {
     MENU_MODE_TRAY          = 0, /* Right-click on taskbar tray icon: full menu */
@@ -298,9 +301,8 @@ struct UiState {
     uint64_t scan_completed_ms = 0;
     bool refresh_pending = false;
     uint64_t last_inactive_hide_ms = 0;
-    TrayStyle tray_style = TRAY_STYLE_OCTANS;
+    TrayStyle tray_style = TRAY_STYLE_GAUGE;
     float tray_scale = 0.0f;
-    bool taskbar_strip = true;   /* Render device name + battery as a pill left of the notification area */
     bool has_custom_panel_pos = false;
     int custom_panel_x = 0;
     int custom_panel_y = 0;
@@ -408,7 +410,6 @@ void ActionPromptRenameDevice(int device_index);
 void ActionRenameDeviceInline(int device_index, const wchar_t *raw_name);
 void ActionToggleTrayStyle(TrayStyle style);
 void ActionSetTrayScale(float scale);
-void ActionToggleTaskbarStrip();
 void ActionSavePanelPosition(int x, int y);
 void ActionToggleAutostart();
 void ActionToggleAutoCheckUpdates();

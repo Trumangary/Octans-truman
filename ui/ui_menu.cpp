@@ -52,12 +52,12 @@ enum HitZone : int {
     HIT_SEG_OCTANS,
     HIT_SEG_NEBULA,
     HIT_SEG_PULSAR,
+    HIT_SEG_GAUGE,
     HIT_SCALE_RESET,
     HIT_SLIDER,
     HIT_DELETE_DEVICE,
     HIT_AUTOSTART,
     HIT_AUTO_UPDATE,
-    HIT_TASKBAR_STRIP,
     HIT_DEMO_DRAIN,
     HIT_DEMO_CHARGE,
     HIT_DEMO_THEME,
@@ -106,14 +106,12 @@ struct MenuState {
     bool anim_active = false;
     LARGE_INTEGER qpc_freq = {};
     LARGE_INTEGER qpc_last = {};
-    float seg_pos = 0.0f;         /* 0.0 = Octans, 1.0 = Nebula, 2.0 = Pulsar */
+    float seg_pos = 0.0f;         /* Continuous index of the active tray style (0..kTrayStyleCount-1) */
     float seg_target = 0.0f;
     float auto_pos = 0.0f;        /* 0.0 = Off, 1.0 = On */
     float auto_target = 0.0f;
     float upd_pos = 0.0f;         /* 0.0 = Off, 1.0 = On */
     float upd_target = 0.0f;
-    float strip_pos = 1.0f;       /* 0.0 = Off, 1.0 = On (taskbar text strip) */
-    float strip_target = 1.0f;
     float alert_pos = 0.0f;       /* 0.0 = Off, 1.0 = On */
     float alert_target = 0.0f;
 
@@ -137,7 +135,7 @@ struct MenuState {
     float style_label_y = 0.0f;
     D2D1_RECT_F rc_style_reset = {};
     D2D1_RECT_F rc_seg_wrap = {};
-    D2D1_RECT_F rc_seg[3] = {};
+    D2D1_RECT_F rc_seg[kTrayStyleCount] = {};
     D2D1_RECT_F rc_scale_reset = {};
     D2D1_RECT_F rc_slider_hit = {};
     D2D1_RECT_F rc_slider_track = {};
@@ -147,7 +145,6 @@ struct MenuState {
     float div_footer_y = 0.0f;
     D2D1_RECT_F rc_autostart = {};
     D2D1_RECT_F rc_auto_update = {};
-    D2D1_RECT_F rc_taskbar_strip = {};
     float div3_y = 0.0f;
     float demo_label_y = 0.0f;
     D2D1_RECT_F rc_demo[4] = {};
@@ -529,7 +526,7 @@ static void LayoutMenu(MenuState &m) {
             m.div_style_y = 0.0f;
         }
 
-        /* Display Style Section Header + 3-Way Cosmic Segmented Control (Octans | Nebula | Pulsar) */
+        /* Display Style Section Header + segmented control (Octans | Nebula | Pulsar | Gauge) */
         m.style_label_y = y;
         m.rc_style_reset = m.style_size_per_device
             ? MakeRect(w - 64.0f, y, w - 8.0f, y + 18.0f)
@@ -539,8 +536,8 @@ static void LayoutMenu(MenuState &m) {
         m.rc_seg_wrap = MakeRect(pad + 4.0f, y, w - pad - 4.0f, y + seg_h);
         float inner_l = m.rc_seg_wrap.left + 2.5f;
         float inner_r = m.rc_seg_wrap.right - 2.5f;
-        float seg_w = (inner_r - inner_l) / 3.0f;
-        for (int i = 0; i < 3; ++i) {
+        float seg_w = (inner_r - inner_l) / static_cast<float>(kTrayStyleCount);
+        for (int i = 0; i < kTrayStyleCount; ++i) {
             m.rc_seg[i] = MakeRect(
                 inner_l + seg_w * static_cast<float>(i),
                 m.rc_seg_wrap.top + 2.5f,
@@ -566,7 +563,7 @@ static void LayoutMenu(MenuState &m) {
         m.style_label_y = 0.0f;
         m.rc_style_reset = {};
         m.rc_seg_wrap = {};
-        for (int i = 0; i < 3; ++i) m.rc_seg[i] = {};
+        for (int i = 0; i < kTrayStyleCount; ++i) m.rc_seg[i] = {};
         m.slider_label_y = 0.0f;
         m.rc_scale_reset = {};
         m.rc_slider_hit = {};
@@ -593,7 +590,6 @@ static void LayoutMenu(MenuState &m) {
         m.div_footer_y = 0.0f;
         m.rc_autostart = {};
         m.rc_auto_update = {};
-        m.rc_taskbar_strip = {};
         m.div3_y = 0.0f;
         for (int i = 0; i < 4; ++i) m.rc_demo[i] = {};
         m.div4_y = 0.0f;
@@ -615,8 +611,6 @@ static void LayoutMenu(MenuState &m) {
     m.rc_autostart = MakeRect(pad, y, w - pad, y + row_h);
     y += row_h + 2.0f;
     m.rc_auto_update = MakeRect(pad, y, w - pad, y + row_h);
-    y += row_h + 2.0f;
-    m.rc_taskbar_strip = MakeRect(pad, y, w - pad, y + row_h);
     y += row_h + 2.0f;
 
     if (m.has_demo) {
@@ -1005,7 +999,7 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                 b->SetColor(dk ? MakeColor(1, 1, 1, 0.08f) : MakeColor(0, 0, 0, 0.06f));
                 rt->FillRoundedRectangle(MakeRoundedRect(m.rc_seg_wrap, 9.0f, 9.0f), b.Get());
 
-                float sp = ClampF(m.seg_pos, 0.0f, 2.0f);
+                float sp = ClampF(m.seg_pos, 0.0f, static_cast<float>(kTrayStyleCount - 1));
                 float seg_w = m.rc_seg[0].right - m.rc_seg[0].left;
                 float pill_l = m.rc_seg[0].left + sp * seg_w;
                 D2D1_RECT_F pill_rc = MakeRect(pill_l, m.rc_seg[0].top, pill_l + seg_w, m.rc_seg[0].bottom);
@@ -1020,8 +1014,8 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                 b->SetColor(dk ? MakeColor(1, 1, 1, 0.12f) : MakeColor(0, 0, 0, 0.07f));
                 rt->DrawRoundedRectangle(MakeRoundedRect(pill_rc, 7.0f, 7.0f), b.Get(), 0.8f);
 
-                static const wchar_t *kStyleNames[3] = { L"Octans", L"Nebula", L"Pulsar" };
-                for (int i = 0; i < 3; ++i) {
+                static const wchar_t *kStyleNames[kTrayStyleCount] = { L"Octans", L"Nebula", L"Pulsar", L"Gauge" };
+                for (int i = 0; i < kTrayStyleCount; ++i) {
                     float dist = fabsf(sp - static_cast<float>(i));
                     float active_w = ClampF(1.0f - dist, 0.0f, 1.0f);
                     b->SetColor(LerpColor(pal.text_secondary, pal.text_primary, active_w));
@@ -1113,7 +1107,6 @@ static void RenderMenuToDC(MenuState &m, HDC target_dc) {
                 };
                 draw_toggle_row(m.rc_autostart, HIT_AUTOSTART, L"\u5f00\u673a\u81ea\u542f\u52a8", m.auto_pos);
                 draw_toggle_row(m.rc_auto_update, HIT_AUTO_UPDATE, L"\u81ea\u52a8\u68c0\u67e5\u66f4\u65b0", m.upd_pos);
-                draw_toggle_row(m.rc_taskbar_strip, HIT_TASKBAR_STRIP, L"\u4efb\u52a1\u680f\u663e\u793a\u7535\u91cf", m.strip_pos);
 
                 /* 7. Optional Demo Quick Chips (2x2) */
                 if (m.has_demo) {
@@ -1227,7 +1220,6 @@ static void StepMenuAnim(MenuState &m) {
     step_val(m.seg_pos, m.seg_target);
     step_val(m.auto_pos, m.auto_target);
     step_val(m.upd_pos, m.upd_target);
-    step_val(m.strip_pos, m.strip_target);
     step_val(m.alert_pos, m.alert_target);
 
     RepaintMenu(m);
@@ -1269,13 +1261,13 @@ static int HitTestMenu(const MenuState &m, float dx, float dy) {
         if (PtInR(m.rc_seg[0], dx, dy)) return HIT_SEG_OCTANS;
         if (PtInR(m.rc_seg[1], dx, dy)) return HIT_SEG_NEBULA;
         if (PtInR(m.rc_seg[2], dx, dy)) return HIT_SEG_PULSAR;
+        if (PtInR(m.rc_seg[3], dx, dy)) return HIT_SEG_GAUGE;
         if (PtInR(m.rc_slider_hit, dx, dy)) return HIT_SLIDER;
     }
     if (m.has_delete_device && PtInR(m.rc_delete, dx, dy)) return HIT_DELETE_DEVICE;
     if (m.has_app_footer) {
         if (PtInR(m.rc_autostart, dx, dy)) return HIT_AUTOSTART;
         if (PtInR(m.rc_auto_update, dx, dy)) return HIT_AUTO_UPDATE;
-        if (PtInR(m.rc_taskbar_strip, dx, dy)) return HIT_TASKBAR_STRIP;
         if (m.has_demo) {
             if (PtInR(m.rc_demo[0], dx, dy)) return HIT_DEMO_DRAIN;
             if (PtInR(m.rc_demo[1], dx, dy)) return HIT_DEMO_CHARGE;
@@ -1558,8 +1550,11 @@ static LRESULT CALLBACK AppleMenuProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                         break;
                     case HIT_SEG_OCTANS:
                     case HIT_SEG_NEBULA:
-                    case HIT_SEG_PULSAR: {
-                        int si = (hz == HIT_SEG_OCTANS) ? 0 : ((hz == HIT_SEG_NEBULA) ? 1 : 2);
+                    case HIT_SEG_PULSAR:
+                    case HIT_SEG_GAUGE: {
+                        int si = (hz == HIT_SEG_OCTANS) ? 0
+                               : (hz == HIT_SEG_NEBULA) ? 1
+                               : (hz == HIT_SEG_PULSAR) ? 2 : 3;
                         const UiState &st = GetState();
                         if (m->style_size_per_device && m->device_index >= 0 && static_cast<size_t>(m->device_index) < st.device_count) {
                             ActionSetDeviceStyle(st.devices[m->device_index].id, si);
@@ -1581,12 +1576,6 @@ static LRESULT CALLBACK AppleMenuProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                     case HIT_AUTO_UPDATE: {
                         ActionToggleAutoCheckUpdates();
                         m->upd_target = GetState().auto_check_updates ? 1.0f : 0.0f;
-                        StartMenuAnim(*m);
-                        break;
-                    }
-                    case HIT_TASKBAR_STRIP: {
-                        ActionToggleTaskbarStrip();
-                        m->strip_target = GetState().taskbar_strip ? 1.0f : 0.0f;
                         StartMenuAnim(*m);
                         break;
                     }
@@ -1732,7 +1721,6 @@ void ShowApplePopoverMenu(HWND owner, int screen_x, int screen_y, int device_ind
     bool auto_on = (st.ops.get_autostart && st.ops.get_autostart(st.backend_ctx) != 0);
     m.auto_pos = m.auto_target = auto_on ? 1.0f : 0.0f;
     m.upd_pos = m.upd_target = st.auto_check_updates ? 1.0f : 0.0f;
-    m.strip_pos = m.strip_target = st.taskbar_strip ? 1.0f : 0.0f;
     bool alert_on = valid_dev ? IsDeviceAlertEnabled(st, st.devices[device_index].id) : false;
     m.alert_pos = m.alert_target = alert_on ? 1.0f : 0.0f;
     LayoutMenu(m);

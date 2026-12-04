@@ -57,7 +57,6 @@ $uiSources = @(
     "ui\ui_brand.cpp",
     "ui\ui_glyphs.cpp",
     "ui\ui_tray.cpp",
-    "ui\ui_strip.cpp",
     "ui\ui_rename_dlg.cpp",
     "ui\ui_updater.cpp",
     "ui\ui_about_dlg.cpp",

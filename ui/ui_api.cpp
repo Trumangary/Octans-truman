@@ -2,7 +2,6 @@
 #include "ui_theme.h"
 #include "ui_fonts.h"
 #include "ui_tray.h"
-#include "ui_strip.h"
 #include "ui_panel.h"
 #include "ui_menu.h"
 #include "ui_rename_dlg.h"
@@ -22,7 +21,6 @@ static constexpr UINT_PTR TIMER_STARTUP_TRIM     = 4;
 static constexpr UINT_PTR TIMER_AUTO_UPDATE_BOOT = 5;
 static constexpr UINT_PTR TIMER_AUTO_UPDATE_POLL = 6;
 static constexpr UINT_PTR TIMER_SCAN_WATCHDOG    = 7;
-static constexpr UINT_PTR TIMER_STRIP_TICK       = 8;
 static constexpr uint64_t kAutoUpdateIntervalSec = 86400ULL;
 static octans_device_view_t g_deferred_devices[MAX_DEVICES] = {};
 static size_t g_deferred_count = 0;
@@ -54,10 +52,17 @@ static void LoadUiConfig() {
     wchar_t ini[MAX_PATH] = {};
     GetUiIniPath(dir, ini);
 
-    int style_v = static_cast<int>(GetPrivateProfileIntW(L"UI", L"TrayStyle", 0, ini));
-    if (style_v == 1) g_state.tray_style = TRAY_STYLE_NEBULA;
-    else if (style_v == 2) g_state.tray_style = TRAY_STYLE_PULSAR;
-    else g_state.tray_style = TRAY_STYLE_OCTANS;
+    /* One-time migration: the taskbar text strip was removed, battery is now drawn as a bar
+     * gauge inside the tray icon itself. Existing installs are moved onto the Gauge style once;
+     * afterwards the style explicitly picked from the menu is honoured. */
+    const bool migrate_gauge = (GetPrivateProfileIntW(L"UI", L"StyleVersion", 0, ini) < 1);
+    if (migrate_gauge) {
+        g_state.tray_style = TRAY_STYLE_GAUGE;
+    } else {
+        int style_v = static_cast<int>(GetPrivateProfileIntW(L"UI", L"TrayStyle", kTrayStyleCount - 1, ini));
+        if (style_v < 0 || style_v >= kTrayStyleCount) style_v = kTrayStyleCount - 1;
+        g_state.tray_style = static_cast<TrayStyle>(style_v);
+    }
 
     int scale_pct = static_cast<int>(GetPrivateProfileIntW(L"UI", L"TrayScalePct", 50, ini));
     g_state.tray_scale = ClampF(static_cast<float>(scale_pct) / 100.0f, 0.0f, kMaxTrayScale);
@@ -68,8 +73,6 @@ static void LoadUiConfig() {
     g_state.custom_panel_x = _wtoi(pos_w);
     GetPrivateProfileStringW(L"UI", L"PanelPosY", L"0", pos_w, 32, ini);
     g_state.custom_panel_y = _wtoi(pos_w);
-
-    g_state.taskbar_strip = (GetPrivateProfileIntW(L"UI", L"TaskbarStrip", 1, ini) != 0);
 
     g_state.auto_check_updates = (GetPrivateProfileIntW(L"UI", L"AutoCheckUpdates", 0, ini) != 0);
     wchar_t chk_w[32] = {};
@@ -166,7 +169,7 @@ static void LoadUiConfig() {
             const wchar_t *eq = wcschr(p, L'=');
             if (eq && eq > p && eq[1] != L'\0') {
                 int sv = _wtoi(eq + 1);
-                if (sv >= 0 && sv <= 2) {
+                if (sv >= 0 && sv < kTrayStyleCount) {
                     wchar_t wid[64] = {};
                     size_t wlen = static_cast<size_t>(eq - p);
                     if (wlen >= 64) wlen = 63;
@@ -254,6 +257,15 @@ static void LoadUiConfig() {
             p += wcslen(p) + 1;
         }
     }
+
+    /* Persist the one-time migration immediately so the choice sticks from now on. */
+    if (migrate_gauge) {
+        if (dir[0]) CreateDirectoryW(dir, nullptr);
+        wchar_t sv[8] = {};
+        _snwprintf(sv, 7, L"%d", static_cast<int>(g_state.tray_style));
+        WritePrivateProfileStringW(L"UI", L"TrayStyle", sv, ini);
+        WritePrivateProfileStringW(L"UI", L"StyleVersion", L"1", ini);
+    }
 }
 
 static void SaveUiConfig() {
@@ -267,6 +279,7 @@ static void SaveUiConfig() {
     wchar_t buf[32] = {};
     _snwprintf(buf, 31, L"%d", static_cast<int>(g_state.tray_style));
     WritePrivateProfileStringW(L"UI", L"TrayStyle", buf, ini);
+    WritePrivateProfileStringW(L"UI", L"StyleVersion", L"1", ini);
 
     int pct = static_cast<int>(roundf(ClampF(g_state.tray_scale, 0.0f, kMaxTrayScale) * 100.0f));
     _snwprintf(buf, 31, L"%d", pct);
@@ -278,7 +291,6 @@ static void SaveUiConfig() {
     _snwprintf(buf, 31, L"%d", g_state.custom_panel_y);
     WritePrivateProfileStringW(L"UI", L"PanelPosY", buf, ini);
 
-    WritePrivateProfileStringW(L"UI", L"TaskbarStrip", g_state.taskbar_strip ? L"1" : L"0", ini);
     WritePrivateProfileStringW(L"UI", L"AutoCheckUpdates", g_state.auto_check_updates ? L"1" : L"0", ini);
     _snwprintf(buf, 31, L"%llu", static_cast<unsigned long long>(g_state.last_update_check_sec));
     WritePrivateProfileStringW(L"UI", L"LastUpdateCheckSec", buf, ini);
@@ -371,8 +383,7 @@ TrayStyle GetEffectiveDeviceStyle(const UiState &st, const char *device_id) {
         for (size_t i = 0; i < st.style_override_count && i < MAX_DEVICES; ++i) {
             if (strcmp(st.style_overrides[i].id, device_id) == 0) {
                 uint8_t s = st.style_overrides[i].style;
-                if (s == 1) return TRAY_STYLE_NEBULA;
-                if (s == 2) return TRAY_STYLE_PULSAR;
+                if (s < kTrayStyleCount) return static_cast<TrayStyle>(s);
                 return TRAY_STYLE_OCTANS;
             }
         }
@@ -595,12 +606,10 @@ static void CompleteScanTransition() {
     }
 }
 
-/* Single entry point: keep tray icons and the taskbar text strip in lockstep. */
+/* Single entry point: keep tray icons in lockstep with device state. */
 static void SyncChrome() {
     TraySyncAll(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count,
                 g_state.tray_style, g_state.tray_scale);
-    StripSync(g_state.devices, g_state.device_count, g_state.pinned_ids, g_state.pinned_count,
-              g_state.taskbar_strip);
 }
 
 static void CommitDeviceSnapshotNow(const octans_device_view_t *devices, size_t count) {
@@ -812,7 +821,7 @@ void ActionSetDeviceStyle(const char *device_id, int style_or_reset) {
         }
     }
 
-    if (style_or_reset < 0 || style_or_reset > 2) {
+    if (style_or_reset < 0 || style_or_reset >= kTrayStyleCount) {
         if (found >= 0) {
             for (size_t j = static_cast<size_t>(found); j + 1 < g_state.style_override_count; ++j) {
                 g_state.style_overrides[j] = g_state.style_overrides[j + 1];
@@ -838,7 +847,7 @@ void ActionSetDeviceStyle(const char *device_id, int style_or_reset) {
         wchar_t wid[64] = {};
         MultiByteToWideChar(CP_UTF8, 0, device_id, -1, wid, 64);
         if (wid[0]) {
-            if (style_or_reset < 0 || style_or_reset > 2) {
+            if (style_or_reset < 0 || style_or_reset >= kTrayStyleCount) {
                 WritePrivateProfileStringW(L"DeviceStyles", wid, nullptr, ini);
             } else {
                 wchar_t vbuf[16] = {};
@@ -1105,12 +1114,6 @@ void ActionSetTrayScale(float scale) {
     }
 }
 
-void ActionToggleTaskbarStrip() {
-    g_state.taskbar_strip = !g_state.taskbar_strip;
-    SaveUiConfig();
-    SyncChrome();
-}
-
 void ActionSavePanelPosition(int x, int y) {
     g_state.has_custom_panel_pos = true;
     g_state.custom_panel_x = x;
@@ -1205,7 +1208,7 @@ void ActionSetDemoHooks(const DemoMenuHooks *hooks) {
         g_state.is_scanning = false;
         g_state.scan_phase = SCAN_IDLE;
         g_state.initial_scan_done = true;
-        g_state.tray_style = TRAY_STYLE_OCTANS;
+        g_state.tray_style = TRAY_STYLE_GAUGE;
         g_state.tray_scale = kDefaultTrayScale;
         g_state.has_custom_panel_pos = false;
         g_state.pinned_count = 0;
@@ -1274,7 +1277,6 @@ static void MaybeAutoRefreshEmptyPanelOnShow(bool was_visible) {
 static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     if (g_msg_taskbar_created != 0 && msg == g_msg_taskbar_created) {
         TrayHandleTaskbarCreated();
-        StripHandleTaskbarCreated();
         return 0;
     }
 
@@ -1321,10 +1323,6 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             }
             if (wp == TIMER_AUTO_UPDATE_POLL) {
                 MaybeStartBackgroundUpdateCheck();
-                return 0;
-            }
-            if (wp == TIMER_STRIP_TICK) {
-                StripTick();
                 return 0;
             }
             break;
@@ -1435,7 +1433,6 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             bool dark = (wp != 0);
             g_state.is_dark = dark;
             PanelOnThemeChanged(dark);
-            StripOnThemeChanged(dark);
             SyncChrome();
             return 0;
         }
@@ -1445,7 +1442,6 @@ static LRESULT CALLBACK HostWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
                 bool dark = DetectSystemDarkMode();
                 g_state.is_dark = dark;
                 PanelOnThemeChanged(dark);
-                StripOnThemeChanged(dark);
                 SyncChrome();
             }
             return 0;
@@ -1486,7 +1482,7 @@ extern "C" int octans_ui_init(const octans_backend_ops_t *ops, void *backend_ctx
     }
     st.backend_ctx = backend_ctx;
     st.is_dark = DetectSystemDarkMode();
-    st.tray_style = TRAY_STYLE_OCTANS;
+    st.tray_style = TRAY_STYLE_GAUGE;
     st.tray_scale = kDefaultTrayScale;
     st.has_custom_panel_pos = false;
     st.custom_panel_x = 0;
@@ -1561,13 +1557,11 @@ extern "C" int octans_ui_init(const octans_backend_ops_t *ops, void *backend_ctx
     }
 
     TrayInit(st.host_hwnd);
-    StripInit(st.host_hwnd);
     if (st.demo_hooks.on_action == nullptr) {
         SetTimer(st.host_hwnd, TIMER_SCAN_WATCHDOG, 15000u, nullptr);
         SetTimer(st.host_hwnd, TIMER_AUTO_UPDATE_BOOT, 30000u, nullptr);
         SetTimer(st.host_hwnd, TIMER_AUTO_UPDATE_POLL, 21600000u, nullptr);
     }
-    SetTimer(st.host_hwnd, TIMER_STRIP_TICK, 2500u, nullptr);
     st.initialized = true;
     return 0;
 }
@@ -1582,7 +1576,6 @@ extern "C" void octans_ui_shutdown(void) {
     if (st.host_hwnd) {
         KillTimer(st.host_hwnd, TIMER_AUTO_UPDATE_BOOT);
         KillTimer(st.host_hwnd, TIMER_AUTO_UPDATE_POLL);
-        KillTimer(st.host_hwnd, TIMER_STRIP_TICK);
     }
     if (g_bg_update_thread) {
         WaitForSingleObject(g_bg_update_thread, 200u);
@@ -1590,7 +1583,6 @@ extern "C" void octans_ui_shutdown(void) {
         g_bg_update_thread = nullptr;
     }
 
-    StripShutdown();
     TrayShutdown();
     PanelShutdown();
     FontsShutdown();
@@ -1666,7 +1658,6 @@ extern "C" void octans_ui_on_theme_changed(int is_dark_mode) {
         st.is_dark = (is_dark_mode != 0);
         PanelOnThemeChanged(st.is_dark);
         TraySyncAll(st.devices, st.device_count, st.pinned_ids, st.pinned_count, st.tray_style, st.tray_scale);
-        StripSync(st.devices, st.device_count, st.pinned_ids, st.pinned_count, st.taskbar_strip);
     } else if (st.host_hwnd) {
         PostMessageW(st.host_hwnd, WM_APP_THEME_CHANGED, is_dark_mode ? 1 : 0, 0);
     }
