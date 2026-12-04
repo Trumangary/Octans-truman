@@ -3700,6 +3700,106 @@ static void test_v1220_mchose_gamesir_weikav(void) {
     ASSERT_EQ_INT(OCTANS_PWR_DISCHARGING, r.power_state);
 }
 
+/* EWEADN Smart875 (0C45:FEFE 2.4G dongle / 0C45:8006 wired), huafenda AA frame family.
+ * Frames below are byte-exact captures from the official new-hub.eweadn.cn WebHID session. */
+static void test_eweadn_smart875(void) {
+    octans_proto_reading_t r;
+    octans_hid_info_t info;
+
+    /* 1. Product-name guard: 0C45:FEFE is shared with GANSS/LANGTU/AULA/Valkyrie. */
+    memset(&info, 0, sizeof(info));
+    info.vid = 0x0C45u; info.pid = 0xFEFEu;
+    info.usage_page = 0xFF60u; info.usage = 0x0061u;
+    info.input_len = 33; info.output_len = 33;
+    wcsncpy(info.product, L"SMART875", 63);
+    int hit = -1;
+    for (size_t i = 0; i < g_protocols_count; ++i) {
+        if (octans_proto_matches_iface(&g_protocols[i], &info)) { hit = (int)g_protocols[i].variant; break; }
+    }
+    ASSERT_EQ_INT((int)VAR_KB_EWEADN_S875, hit);
+
+    wcsncpy(info.product, L"SMART 875", 63);
+    hit = -1;
+    for (size_t i = 0; i < g_protocols_count; ++i) {
+        if (octans_proto_matches_iface(&g_protocols[i], &info)) { hit = (int)g_protocols[i].variant; break; }
+    }
+    ASSERT_EQ_INT((int)VAR_KB_EWEADN_S875, hit);
+
+    /* A bare huafenda dongle without the model name must fall through to the VIA wildcard. */
+    wcsncpy(info.product, L"2.4G Wireless Receiver", 63);
+    hit = -1;
+    for (size_t i = 0; i < g_protocols_count; ++i) {
+        if (octans_proto_matches_iface(&g_protocols[i], &info)) { hit = (int)g_protocols[i].variant; break; }
+    }
+    ASSERT_EQ_INT((int)VAR_KB_VIA_RAW, hit);
+
+    /* 2. Wired collection (0C45:8006, FF68:0061, 65B) resolves to the same variant. */
+    memset(&info, 0, sizeof(info));
+    info.vid = 0x0C45u; info.pid = 0x8006u;
+    info.usage_page = 0xFF68u; info.usage = 0x0061u;
+    info.input_len = 65; info.output_len = 65;
+    wcsncpy(info.product, L"SMART875", 63);
+    hit = -1;
+    for (size_t i = 0; i < g_protocols_count; ++i) {
+        if (octans_proto_matches_iface(&g_protocols[i], &info)) { hit = (int)g_protocols[i].variant; break; }
+    }
+    ASSERT_EQ_INT((int)VAR_KB_EWEADN_S875, hit);
+
+    /* 3. Real 2.4G reply: 2.4G link mode + 100%. */
+    const uint8_t real_24g[33] = {
+        0x00, 0x55, 0x10, 0x18, 0x00, 0x00, 0x00, 0x01, 0x00, 0x40, 0x00, 0x00,
+        0x0C, 0x45, 0x0C, 0x06, 0x80, 0x03, 0x01, 0xFF, 0xFF, 0x03, 0x00, 0x07,
+        0x00, 0x02, 0x64, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+    };
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_keyboard(real_24g, sizeof(real_24g), VAR_KB_EWEADN_S875, 0u, &r));
+    ASSERT_EQ_INT(100, r.battery_percent);
+    ASSERT_EQ_INT(OCTANS_PWR_DISCHARGING, r.power_state);
+    ASSERT_EQ_INT(OCTANS_CONN_DONGLE_24G, r.conn);
+
+    /* 4. The 32B payload without the leading report-id byte decodes identically. */
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_keyboard(real_24g + 1, 32, VAR_KB_EWEADN_S875, 0u, &r));
+    ASSERT_EQ_INT(100, r.battery_percent);
+    ASSERT_EQ_INT(OCTANS_CONN_DONGLE_24G, r.conn);
+
+    /* 5. Wired link mode (0x00) + charging flag. */
+    uint8_t buf[33];
+    memcpy(buf, real_24g, sizeof(real_24g));
+    buf[25] = 0x00u; /* link mode: wired */
+    buf[27] = 0x01u; /* charging */
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_keyboard(buf, sizeof(buf), VAR_KB_EWEADN_S875, 0u, &r));
+    ASSERT_EQ_INT(OCTANS_CONN_WIRED, r.conn);
+    ASSERT_EQ_INT(OCTANS_PWR_CHARGING, r.power_state);
+
+    /* 6. Bluetooth link mode. */
+    memcpy(buf, real_24g, sizeof(real_24g));
+    buf[25] = 0x01u;
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_keyboard(buf, sizeof(buf), VAR_KB_EWEADN_S875, 0u, &r));
+    ASSERT_EQ_INT(OCTANS_CONN_BLUETOOTH, r.conn);
+
+    /* 7. Rejections: device NACK, out-of-range percentage, wrong command echo, bad header. */
+    uint8_t nack[33] = {0x00, 0x0F, 0x01, 0x01, 0x11};
+    ASSERT_EQ_INT(0, octans_proto_parse_keyboard(nack, sizeof(nack), VAR_KB_EWEADN_S875, 0u, &r));
+
+    memcpy(buf, real_24g, sizeof(real_24g));
+    buf[26] = 0x65u; /* 101% */
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(0, octans_proto_parse_keyboard(buf, sizeof(buf), VAR_KB_EWEADN_S875, 0u, &r));
+
+    memcpy(buf, real_24g, sizeof(real_24g));
+    buf[2] = 0x33u; /* lighting reply, not battery */
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(0, octans_proto_parse_keyboard(buf, sizeof(buf), VAR_KB_EWEADN_S875, 0u, &r));
+
+    memcpy(buf, real_24g, sizeof(real_24g));
+    buf[4] = 0x01u; /* non-zero offset field */
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(0, octans_proto_parse_keyboard(buf, sizeof(buf), VAR_KB_EWEADN_S875, 0u, &r));
+}
+
 static void test_v1221_issues_batch(void) {
     octans_proto_reading_t r;
     octans_hid_info_t info;
@@ -5149,6 +5249,7 @@ int main(void) {
     test_aula_sc900_removal();
     test_v1224_issues_batch();
     test_delux_m618xsd();
+    test_eweadn_smart875();
     test_v1225_issues_batch();
     test_v1226_aj199_eweadn_a5_and_audit();
     test_logitech_pro_x_superlight();

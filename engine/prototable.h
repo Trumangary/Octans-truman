@@ -128,6 +128,7 @@ typedef enum octans_proto_variant {
     VAR_KB_CHERRY_EVISION,
     VAR_KB_GANSS_GS3075T,
     VAR_KB_REDSQUARE,
+    VAR_KB_EWEADN_S875,
     /* Independent */
     VAR_INDEP_VAXEE,
     VAR_INDEP_NZXT,
@@ -1175,6 +1176,18 @@ const proto_entry_t g_protocols[] = {
     OCTANS_PROTO("AULA", "AULA F87 Pro V2", 0x0C45, 0xFEFE, 0x0000, 0x0000, -1,
      OCTANS_DEV_KEYBOARD, OCTANS_CONN_DONGLE_24G, FAM_INDEP, VAR_INDEP_AULA_KBD_AA,
      TX_OUTPUT_INTR, 0x00, 33, 0x55, CURVE_NONE, PROTO_F_DRAIN_FIRST),
+    /* EWEADN (前行者) Smart875 tri-mode keyboard, huafenda AA frame family.
+     * Frames captured from the official new-hub.eweadn.cn WebHID session:
+     *   TX  AA 10 18 00 00 00 01 00 .. (32B)
+     *   RX  55 10 18 00 00 00 00 00 .. [24]=link mode, [25]=battery %, [26]=charging
+     * 0C45:FEFE is shared by GANSS/LANGTU/AULA/Valkyrie receivers, so every row is
+     * product-name guarded in octans_proto_matches_iface(). */
+    OCTANS_PROTO("EWEADN", "EWEADN Smart875", 0x0C45, 0xFEFE, 0xFF60, 0x0061, -1,
+     OCTANS_DEV_KEYBOARD, OCTANS_CONN_DONGLE_24G, FAM_KEYBOARD, VAR_KB_EWEADN_S875,
+     TX_OUTPUT_INTR, 0x00, 33, 0x55, CURVE_NONE, PROTO_F_DRAIN_FIRST),
+    OCTANS_PROTO("EWEADN", "EWEADN Smart875 (Wired)", 0x0C45, 0x8006, 0xFF68, 0x0061, -1,
+     OCTANS_DEV_KEYBOARD, OCTANS_CONN_WIRED, FAM_KEYBOARD, VAR_KB_EWEADN_S875,
+     TX_OUTPUT_INTR, 0x00, 65, 0x55, CURVE_NONE, PROTO_F_DRAIN_FIRST | PROTO_F_WIRED),
     OCTANS_PROTO("AULA", "AULA F87 Pro V2 (Wired)", 0x38A6, 0xFFFF, 0x0000, 0x0061, -1,
      OCTANS_DEV_KEYBOARD, OCTANS_CONN_WIRED, FAM_INDEP, VAR_INDEP_AULA_KBD_AA,
      TX_OUTPUT_INTR, 0x00, 65, 0x55, CURVE_NONE, PROTO_F_DRAIN_FIRST | PROTO_F_WIRED),

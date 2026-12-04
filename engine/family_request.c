@@ -1427,6 +1427,31 @@ int octans_proto_parse_keyboard(const uint8_t *buf,
         return octans_proto_parse_rongyuan_f7(buf, len, out);
     }
 
+    if (var == VAR_KB_EWEADN_S875) {
+        const uint8_t *d = buf;
+        size_t n = len;
+        if (len >= 28u && buf[0] == 0x00u) { d = buf + 1; n = len - 1u; }
+        /* Strict reply contract observed on the official driver:
+         *   55 <cmd 0x10> <len 0x18> 00 00 00 00 <body 24B>
+         * 0F xx xx xx is the device NACK, and the dongle also echoes short writes,
+         * so every header byte is verified before the body is trusted. */
+        if (n < 27u || d[0] != 0x55u || d[1] != 0x10u || d[2] != 0x18u) return 0;
+        /* d[6] echoes the isLastPacket flag of the request, so 0 and 1 are both legal. */
+        if (d[3] != 0x00u || d[4] != 0x00u || d[5] != 0x00u || d[6] > 0x01u || d[7] != 0x00u) return 0;
+        const uint8_t *p = d + 8u;
+        switch (p[16]) { /* link mode: 00 wired, 01 bluetooth, 02 2.4G */
+            case 0x00u: out->conn = OCTANS_CONN_WIRED; break;
+            case 0x01u: out->conn = OCTANS_CONN_BLUETOOTH; break;
+            case 0x02u: out->conn = OCTANS_CONN_DONGLE_24G; break;
+            default: break;
+        }
+        if (p[17] > 100u) return 0;
+        out->battery_percent = (int8_t)p[17];
+        out->power_state = (p[18] != 0u) ? OCTANS_PWR_CHARGING : OCTANS_PWR_DISCHARGING;
+        out->valid = 1;
+        return 1;
+    }
+
     return 0;
 }
 
@@ -4480,6 +4505,19 @@ int octans_proto_matches_iface(const proto_entry_t *e, const octans_hid_info_t *
         if (info->vid == 0x0C45u && info->pid == 0x8006u && !wstr_contains_ascii_nocase(info->product, "LT95")) return 0;
         if (info->vid == 0x05ACu && !wstr_contains_ascii_nocase(info->product, "3104")) return 0;
     }
+    /* EWEADN Smart875: 0C45:FEFE (2.4G receiver) and 0C45:8006 (wired USB) are huafenda
+     * white-label IDs shared with GANSS / LANGTU / AULA / Valkyrie. Only the product string
+     * proves ownership, so never claim these PIDs without it. */
+    if (e->variant == VAR_KB_EWEADN_S875) {
+        if (info->usage_page < 0xFF00u) return 0;
+        if (info->vid != 0x0C45u) return 0;
+        if (!wstr_contains_ascii_nocase(info->product, "SMART875") &&
+            !wstr_contains_ascii_nocase(info->product, "SMART 875")) {
+            return 0;
+        }
+        if (info->pid == 0xFEFEu && (info->output_len < 32u || info->input_len < 32u)) return 0;
+        if (info->pid == 0x8006u && info->output_len < 64u) return 0;
+    }
     if (e->variant == VAR_INDEP_GAMESIR_SN &&
         (info->is_system_exclusive || info->usage_page < 0xFF00u ||
          info->output_len < 32u || info->input_len < 32u)) {
@@ -6067,6 +6105,26 @@ static int run_feature_or_output_live(const proto_entry_t *e,
                 if (resp_tot > 0u && expect_cur > resp_tot &&
                     octans_proto_parse_leobog_bytech(reasm, reasm_len, out)) {
                     ok = 1;
+                }
+            }
+        } else if (e->variant == VAR_KB_EWEADN_S875 && dev.output_len >= 32u && dev.can_read) {
+            /* Captured on 0C45:FEFE MI_03 (FF60:0061, 32B report, report id 0):
+             *   TX AA 10 18 00 00 00 01 00 00 ..  -> RX 55 10 18 .. [24]=mode [25]=% [26]=chg
+             * The 0xAA request prefix is what the dongle answers; 0x55 is reply-only. */
+            static const uint8_t enc_s875[2] = { OCTANS_ENC8(0xAA, 114), OCTANS_ENC8(0x10, 115) };
+            size_t olen = (dev.output_len >= 65u) ? 65u : (dev.output_len >= 33u ? 33u : 32u);
+            size_t off = (olen == 65u || olen == 33u) ? 1u : 0u;
+            memset(req, 0, olen);
+            octans_dec_bytes(req + off, enc_s875, sizeof(enc_s875), 114u);
+            req[off + 2u] = (olen >= 64u) ? 0x30u : 0x18u; /* wired payload size not yet captured */
+            req[off + 6u] = 0x01u; /* isLastPacket=1: do not leave the session open */
+            /* The first reply after a fresh open lands ~700 ms late (measured), so the usual
+             * 180 ms window misses it. 800 ms per attempt still keeps a poll cycle short. */
+            int wrc = hid_write_intr_or_out(&dev, req, olen);
+            if (wrc == 0) {
+                for (int a = 0; a < 3 && !ok; ++a) {
+                    int n = octans_hid_read_input(&dev, resp, sizeof(resp), 800u);
+                    if (n > 0 && wrap_parse_family(resp, (size_t)n, (void *)e, out)) ok = 1;
                 }
             }
         }
