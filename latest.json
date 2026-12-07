@@ -1,9 +1,9 @@
 {
-  "version": "1.3.1",
-  "notes": "v1.3.1（本分支 · Trumangary/Octans-truman）：移除 v1.3.0 的任务栏文字电量条（不再常驻托盘区左侧，也不再每 2.5 秒重传窗口）；改用托盘图标内的横向电量进度条（Gauge 样式，默认）：条形长度即电量，充电中/满电为绿色并叠加闪电标记，正常为蓝色，≤40% 琥珀，≤20% 红色，离线灰显。样式选择器扩展为 Octans / Nebula / Pulsar / Gauge 四选一，可在右键菜单随时切换。其余变更：升级时自动迁移到 Gauge 样式并写回配置。本分支发布为免安装便携版 ZIP，不含安装程序。",
-  "sha256": "9C2DDB6AA091B93F2B257E6F2C2106DE748C81DCA6CF34AADD4126404B750663",
-  "download_cn": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip",
-  "download_global": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip",
+  "version": "1.3.2",
+  "notes": "v1.3.2（本分支 · Trumangary/Octans-truman）：新增御斧 ROYALAXE R87 三模机械键盘（荣源 yc300 方案）支持 —— 其随机附带的 2.4G 接收器（25A7:2420，产品串为无意义的「2.4G Wireless Device」）把电量状态挂在键盘集合的 65B Feature 上，opcode 0xFB 返回电量百分比、充电位与链路状态，关机后按休眠显示缓存电量；该集合被 Windows kbdclass 独占，已按 access=0 句柄读取的方式适配。本版本已在本机 R87 上实测：充电 95%、放电 85%、关机休眠均正常。其余变更：单元测试增至 1940 项断言。本分支发布为免安装便携版 ZIP，不含安装程序。",
+  "sha256": "D88BCB0380B1A7EA44ADFAB802BE781145C794487FFDED78CB5724C5D711D2F6",
+  "download_cn": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip",
+  "download_global": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip",
   "page_cn": "https://github.com/Trumangary/Octans-truman/releases",
   "page_global": "https://github.com/Trumangary/Octans-truman/releases/latest"
 }

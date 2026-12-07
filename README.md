@@ -17,7 +17,7 @@
   ·
   <a href="README_EN.md">English</a>
   ·
-  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip"><b>下载 v1.3.1</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip"><b>下载 v1.3.2</b></a>
   ·
   <a href="https://github.com/Trumangary/Octans-truman/releases"><b>GitHub Releases</b></a>
   ·
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.1" src="https://img.shields.io/badge/download-v1.3.1-E05D44"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.2" src="https://img.shields.io/badge/download-v1.3.2-E05D44"></a>
   <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
@@ -68,7 +68,7 @@
 
 | 下载通道 | 说明 | 地址 |
 |---|---|---|
-| **本分支 v1.3.1 便携版（推荐）** | 含 Smart875 支持与托盘图标电量进度条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.1-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
+| **本分支 v1.3.2 便携版（推荐）** | 含 Smart875、御斧 ROYALAXE R87 支持与托盘图标电量进度条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.2-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
 | **上游官方安装程序** | 原版功能（不含本分支新增特性），一键安装 | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [国内镜像 AtomGit](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **使用提示**：
@@ -136,7 +136,7 @@ tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（
 # 一键编译命令行工具、运行 1940 项单元测试并构建 build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.1.exe，需 Inno Setup 6）
+# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.2.exe，需 Inno Setup 6）
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # 单独编译并预览无硬件 UI Demo

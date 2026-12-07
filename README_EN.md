@@ -17,7 +17,7 @@
   ·
   <b>English</b>
   ·
-  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip"><b>Download (v1.3.1)</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip"><b>Download (v1.3.2)</b></a>
   ·
   <a href="https://github.com/Trumangary/Octans-truman/releases">Releases</a>
   ·
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.1" src="https://img.shields.io/badge/download-v1.3.1-E05D44"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.2" src="https://img.shields.io/badge/download-v1.3.2-E05D44"></a>
   <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
@@ -68,7 +68,7 @@ This fork ships a **portable ZIP** (extract and run, contains `Octans.exe` and `
 
 | Channel | Description | Link |
 |---|---|---|
-| **This fork v1.3.1 (portable, recommended)** | Includes Smart875 support and the tray-icon battery gauge; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.1-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.1/Octans-v1.3.1-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
+| **This fork v1.3.2 (portable, recommended)** | Includes Smart875 & ROYALAXE R87 support and the tray-icon battery gauge; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.2-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
 | **Upstream official installer** | Stock features (without this fork's additions), one-click install | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [AtomGit mirror](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **Tips**:
@@ -136,7 +136,7 @@ Requires Windows 10/11 and the LLVM-MinGW (UCRT) toolchain (plus Inno Setup 6 fo
 # Build CLI, run all 1940 unit tests, and build build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.1.exe, requires Inno Setup 6)
+# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.2.exe, requires Inno Setup 6)
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # Build and launch the hardware-free UI preview demo
