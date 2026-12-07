@@ -49,6 +49,7 @@
 >
 > 1. **前行者 EWEADN Smart875 机械键盘**支持（2.4G `0C45:FEFE` / 有线 `0C45:8006`）；
 > 2. **托盘图标电量进度条**：在托盘图标内以横向进度条直接显示电量，并按充放电状态着色。
+> 3. **御斧 ROYALAXE R87 三模机械键盘**支持（荣源 yc300 方案，2.4G 接收器 `25A7:2420`，实机测通）。
 >
 > 上游原版、官方安装程序与完整设备清单请以 [s0ng1v/Octans](https://github.com/s0ng1v/Octans) 为准。本分支遵循 GPL-3.0，源码同步公开于此仓库。
 
@@ -80,7 +81,7 @@
 
 ## 支持的品牌与外设
 
-支持 **80+ 主流品牌**（内置 **87 家**具名品牌协议 + 5 大公模平台 + 蓝牙/XInput 全生态兜底）的 2.4G / 星闪无线外设、蓝牙设备与无线手柄，涵盖鼠标、键盘、耳机与手柄，即插即用（部分型号未经真机测试，可能会有检测不到的情况，欢迎提 Issues）：
+支持 **80+ 主流品牌**（内置 **88 家**具名品牌协议 + 5 大公模平台 + 蓝牙/XInput 全生态兜底）的 2.4G / 星闪无线外设、蓝牙设备与无线手柄，涵盖鼠标、键盘、耳机与手柄，即插即用（部分型号未经真机测试，可能会有检测不到的情况，欢迎提 Issues）：
 
 | 品牌 | 支持设备与常见型号 |
 |---|---|
@@ -89,7 +90,7 @@
 | **海盗船 Corsair / 赛睿 SteelSeries / HyperX** | 海盗船 Dark Core Pro SE / M75 鼠标、**K65 PLUS 键盘**、**Void v2 / Void Elite / Virtuoso SE·XT·Max / HS80 Max·RGB 耳机**；赛睿 Aerox / Rival 3 鼠标、**Apex Pro TKL / Mini 无线键盘**、Arctis 1 / 7 / 7+ / 9 / Pro / Nova 3·5·7·Pro·Elite / **GameBuds & GameBuds X**；HyperX 飓风 Cloud II（HP & **Kingston**）/ III / Alpha / Flight 耳机与脉冲星鼠标 |
 | **华硕 ASUS ROG & TUF / 联想 Lenovo / 微星 MSI / 酷冷至尊 Cooler Master** | 华硕 ROG **龙鳞 Harpe Ace Mini / OMNI 接收器** / 月刃 / 战刃鼠标、游侠 Scope RX TKL / Scope II 96 / Azoth / Claymore II / Falchion 键盘、**ROG Strix Go 2.4 / TUF H3 无线耳机**；联想 **拯救者 Legion M6X 系列（M6X S / SE / L）** 与 VoIP 耳机；**微星 VERSA 300 Elite / VERSA PRO**；**酷冷至尊 MM712 / MM731** |
 | **索尼 Sony / Jabra / Poly / Turtle Beach / Skullcandy / JBL / iKF / 音珀 EPOS / 水月雨 / 斐风** | 索尼 **INZONE Buds / INZONE H9 II·H5·H6 Air** / PULSE 3D；**Jabra Link 380 / 390**；**Poly BT600**；**乌龟海岸 Stealth Pro II / 700 Gen 3 / Atlas Air**；**Skullcandy PLYR / 720**；JBL **Quantum 810 / 910**；**iKF（V11 Pro / King G / A30 幻影等）**；音珀 H3PRO；**水月雨 GM01 Pro**；斐风 HT6；Audeze Maxwell |
-| **樱桃 Cherry / 七彩虹 Colorful / 腹灵 FL-ESPORTS / 杜伽 / 高斯 / 狼途 LANGTU / 珂芝 KZZI / 贱驴 / 维咖 WEIKAV / IQUNIX / Keychron / 洛斐 / Red Square** | **樱桃 MX 8.3 TKL / MX 3.0S Wireless**；**七彩虹青羽 98 Pro**；**腹灵 FL980 V2 Pro / FL980 V2 / FL980 V3 / CMK98 / FL750**；杜伽无线键盘；**高斯 GS3075T / GS3104T PRO**；**狼途 LT95 (V2) / LT75 (Pro) / F88**；**珂芝 KZZI（K75 V2 / I75 / Z75 / Z98 等）**；**贱驴 JamesDonkey**；**维咖 WEIKAV NUT75**；IQUNIX 无线键鼠；**Keychron 渴创 M3（1K/4K/8K）全系鼠标**与无线键盘、洛斐 Flow Lite84 / Hyzen、**Red Square Alumix TKL** 及 VIA/QMK 电池键盘 |
+| **樱桃 Cherry / 七彩虹 Colorful / 腹灵 FL-ESPORTS / 御斧 ROYALAXE / 杜伽 / 高斯 / 狼途 LANGTU / 珂芝 KZZI / 贱驴 / 维咖 WEIKAV / IQUNIX / Keychron / 洛斐 / Red Square** | **樱桃 MX 8.3 TKL / MX 3.0S Wireless**；**七彩虹青羽 98 Pro**；**腹灵 FL980 V2 Pro / FL980 V2 / FL980 V3 / CMK98 / FL750**；**御斧 ROYALAXE R87（荣源 yc300 方案，2.4G 接收器 `25A7:2420`）**；杜伽无线键盘；**高斯 GS3075T / GS3104T PRO**；**狼途 LT95 (V2) / LT75 (Pro) / F88**；**珂芝 KZZI（K75 V2 / I75 / Z75 / Z98 等）**；**贱驴 JamesDonkey**；**维咖 WEIKAV NUT75**；IQUNIX 无线键鼠；**Keychron 渴创 M3（1K/4K/8K）全系鼠标**与无线键盘、洛斐 Flow Lite84 / Hyzen、**Red Square Alumix TKL** 及 VIA/QMK 电池键盘 |
 | **雷柏 Rapoo** | **MT760 NL 星闪版 / MT760 / Mini / MT560 / MT550 / MT750 / VT7ULTRA NL**、**VT9 Air / VT9 Pro（1K & 4K V2M）/ VT1 Pro / VT3 Pro 一代全系**（2.4G/有线）与 **VT0 / VT0 MAX / VT0 Air MAX / VT3S MAX (V2) / VT7 (Pro / MAX / Air MAX) V2 / VT9 MAX V2 / VT9 Pro V2 二代全系**无线鼠标、V700DIY 无线键盘 |
 | **漫步者 EDIFIER / 漫步者电竞 HECATE** | HECATE G5 MAX / V2 / 底座版 / G4 MAX / G3 MAX / G3 / G2 MAX / V5 MAX / V3 MAX 无线耳机、GX03 ULTRA / GX05 大师版无线 TWS、G5M / G3M / G2M 无线鼠标；花再 Halo Space / Evo Space 无线耳机与 TempoHub 键鼠（蓝牙耳机同步直读） |
 | **ATK / VXE / VGN / 赛洛斯 Scyrox / 兰族 LAMZU / 忍者 Ninjutso / Pulsar / 影魔 WLmouse / 唯硕 Waizowl** | ATK / VXE 蜻蜓 R1、F1、A9、X1、U2 Pro、V3 星闪及 **VGN 蜻蜓王 / Falcon 3 Extreme / 昼 ZHOU (Pro) & 海妖 Siren V2 无线耳机**、**VGN N75 Pro / N75 V2 / V108 / VXE75 V2** / **ATK A87 Ultra / A98 Ultra / V75X Ultra** 键盘；**赛洛斯 Scyrox**（2.4G/有线）；兰族 Maya X / Inca / Atlantis；忍者 **Sora V3** / Sora V2；Pulsar X2 / Xlite；影魔 Beast X；**唯硕 OGM 8K**；G-Wolves / VAXEE / NZXT / Hitscan / Glorious / Endgame Gear / 扎品 Z1 Pro·Z2 |
@@ -124,7 +125,7 @@ cli/        独立无头命令行工具（支持 list --json、test-rule、probe
 include/    后端与 UI 稳定 C ABI 头文件与版本定义
 assets/     Octans 品牌视觉资产与多分辨率图标
 installer/  Inno Setup 安装脚本与一键打包脚本
-tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（1918 项断言）
+tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（1940 项断言）
 ```
 
 ### 从源码构建
@@ -132,7 +133,7 @@ tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（
 需要 Windows 10/11 与 LLVM-MinGW (UCRT) 工具链（打包安装程序需 Inno Setup 6）：
 
 ```powershell
-# 一键编译命令行工具、运行 1918 项单元测试并构建 build\Octans.exe
+# 一键编译命令行工具、运行 1940 项单元测试并构建 build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 # 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.1.exe，需 Inno Setup 6）

@@ -1426,6 +1426,9 @@ int octans_proto_parse_keyboard(const uint8_t *buf,
     if (var == VAR_KB_RONGYUAN_F7) {
         return octans_proto_parse_rongyuan_f7(buf, len, out);
     }
+    if (var == VAR_KB_ROYUAN_FB) {
+        return octans_proto_parse_royuan_fb(buf, len, out);
+    }
 
     if (var == VAR_KB_EWEADN_S875) {
         const uint8_t *d = buf;
@@ -2328,6 +2331,42 @@ int octans_proto_parse_rongyuan_f7(const uint8_t *buf, size_t len, octans_proto_
             out->valid = 1;
             return 1;
         }
+    }
+    return 0;
+}
+
+void octans_proto_build_royuan_fb(uint8_t out65[65]) {
+    /* 御斧/ROYALAXE R87 随机 2.4G 接收器（25A7:2420）：键盘集合上的 65B Feature 状态查询。
+     * 与荣源 0xF7 不同，这条 opcode 回的是接收器缓存的本机状态，不要求先把命令中继到键盘。 */
+    if (!out65) return;
+    memset(out65, 0, 65);
+    out65[0] = 0x00u; /* Feature report ID 0 */
+    out65[1] = octans_dec8(OCTANS_ENC8(0xFBu, 131), 131u);
+}
+
+int octans_proto_parse_royuan_fb(const uint8_t *buf, size_t len, octans_proto_reading_t *out) {
+    if (!buf || !out || len < 6u) return 0;
+    /* 65B 回帧带 report ID，64B 回帧不带。 */
+    const uint8_t *d = (len >= 65u) ? (buf + 1) : buf;
+    size_t n = (len >= 65u) ? (len - 1u) : len;
+    if (n < 6u) return 0;
+
+    /* 在线帧锚点（2026-12-07 实测 25A7:2420）：
+     *   d[0]=链路 0/1、d[1]=电量%、d[2]=充电位、d[3]=0x01、d[4]=0x00、d[5]=0x01(键盘)
+     * d[3]/d[5] 同时为 1 只在链路建立后出现，用来挡住通用接收器号段上的其它固件。 */
+    if (d[3] == 0x01u && d[5] == 0x01u && d[4] == 0x00u) {
+        if (d[1] == 0u || d[1] > 100u) return 0;
+        out->battery_percent = (int8_t)d[1];
+        out->power_state = (d[2] != 0u) ? OCTANS_PWR_CHARGING : OCTANS_PWR_DISCHARGING;
+        out->valid = 1;
+        return 1;
+    }
+    /* 链路断开：接收器仍缓存最后电量（实测 d[1] 保持 0x55），按休眠上报并保留读数。 */
+    if (d[0] == 0u && d[3] == 0x00u && d[5] == 0x00u && d[1] != 0u && d[1] <= 100u) {
+        out->battery_percent = (int8_t)d[1];
+        out->asleep = 1;
+        out->power_state = OCTANS_PWR_SLEEPING;
+        return 1;
     }
     return 0;
 }
@@ -5152,7 +5191,9 @@ static int run_feature_or_output_live(const proto_entry_t *e,
                                       const octans_hid_info_t *info,
                                       int debug_log,
                                       octans_proto_reading_t *out) {
-    if (info->is_system_exclusive) return 0;
+    /* 御斧 R87 随机接收器的状态通道就挂在键盘集合（0x0001:0x0006）的 65B Feature 上，
+     * 必须放行被 Windows 独占的集合；SetFeature 在 access=0 句柄上依然生效。 */
+    if (info->is_system_exclusive && e->variant != VAR_KB_ROYUAN_FB) return 0;
 
     octans_hid_dev_t dev;
     int need_read = (e->tx != TX_FEATURE) || (e->variant == VAR_COMPX_B_FEATURE) ||
@@ -6016,6 +6057,14 @@ static int run_feature_or_output_live(const proto_entry_t *e,
                 req[off + 7u] = 0x08u; /* RongYuan CRC: 255 - (0xF7 & 255) */
                 ok = hid_query_feat_parse(&dev, req, flen, ry_rids[ri], 3, 45u, 7, octans_proto_parse_rongyuan_f7, out);
             }
+        } else if (e->variant == VAR_KB_ROYUAN_FB && dev.feature_len >= 64u) {
+            /* 御斧 ROYALAXE R87 接收器（25A7:2420）：状态只在键盘集合的 65B Feature 上，
+             * 单发 0xFB 即可，无需 0xF6 选中或 0xFC 释放（2026-12-07 实测）。 */
+            uint8_t fb[65];
+            octans_proto_build_royuan_fb(fb);
+            size_t flen = (dev.feature_len <= 65u) ? dev.feature_len : 65u;
+            const uint8_t *fp = (flen >= 65u) ? fb : (fb + 1);
+            ok = hid_query_feat_parse(&dev, fp, flen, 0x00u, 3, 30u, 6, octans_proto_parse_royuan_fb, out);
         } else if (e->variant == VAR_KB_LEOBOG_BYTECH && dev.output_len >= 63u && dev.can_read) {
             uint8_t rids[8];
             size_t rcnt = octans_hid_collect_output_rids(&dev, rids, 8u);

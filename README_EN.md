@@ -45,10 +45,11 @@
 
 ---
 
-> **About this fork**: `Trumangary/Octans-truman` is an unofficial personal fork of **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)**, based on upstream `v1.2.32`, adding two capabilities:
+> **About this fork**: `Trumangary/Octans-truman` is an unofficial personal fork of **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)**, based on upstream `v1.2.32`, adding three capabilities:
 >
 > 1. **EWEADN Smart875 mechanical keyboard** support (2.4G `0C45:FEFE` / wired `0C45:8006`);
 > 2. **Tray-icon battery gauge**: draws the charge level as a horizontal bar inside each tray icon, colour-coded by power state.
+> 3. **ROYALAXE R87 tri-mode mechanical keyboard** support (RongYuan yc300 platform, 2.4G receiver `25A7:2420`, verified on real hardware).
 >
 > For the original project, official installer, and the complete device list, see [s0ng1v/Octans](https://github.com/s0ng1v/Octans). This fork remains GPL-3.0 and its source is published here.
 
@@ -124,7 +125,7 @@ cli/        Standalone headless CLI tool (list --json, test-rule, probe --dump)
 include/    Stable C ABI headers and version definitions
 assets/     Octans brand visual assets and multi-DPI icons
 installer/  Inno Setup script and one-click packaging script
-tests/      Unit tests covering protocol parsing, table lookup, deduplication & ABI (1918 assertions)
+tests/      Unit tests covering protocol parsing, table lookup, deduplication & ABI (1940 assertions)
 ```
 
 ### Build from Source
@@ -132,7 +133,7 @@ tests/      Unit tests covering protocol parsing, table lookup, deduplication & 
 Requires Windows 10/11 and the LLVM-MinGW (UCRT) toolchain (plus Inno Setup 6 for packaging):
 
 ```powershell
-# Build CLI, run all 1918 unit tests, and build build\Octans.exe
+# Build CLI, run all 1940 unit tests, and build build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 # Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.1.exe, requires Inno Setup 6)

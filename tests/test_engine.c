@@ -5127,6 +5127,77 @@ static void test_v1230_xiaomi_m002(void) {
     ASSERT_EQ_INT(0, octans_proto_parse_xiaomi(nomark, sizeof(nomark), &r));
 }
 
+static void test_v1233_royalaxe_r87(void) {
+    octans_proto_reading_t r;
+    octans_hid_info_t info;
+
+    /* 御斧 ROYALAXE R87（荣源 yc300）+ 随机 2.4G 接收器 25A7:2420：
+     * 状态通道挂在键盘集合 0x0001:0x0006 的 65B Feature 上，opcode 0xFB。
+     * 下列回帧为 2026-12-07 本机实机抓取。 */
+    ASSERT_EQ_INT((int)VAR_KB_ROYUAN_FB, first_matching_variant(0x25A7u, 0x2420u, 0x0001u, 0x0006u, 0));
+    /* 同接收器的厂商集合（0xFFFF:0x0001，无 Feature）不得被本变体认领：
+     * 该集合由既有 DURGOD `0x82` 等通配条目处理，这里只断言不是 R87 变体。 */
+    ASSERT_TRUE(first_matching_variant(0x25A7u, 0x2420u, 0xFFFFu, 0x0001u, 1) != (int)VAR_KB_ROYUAN_FB);
+
+    uint8_t req[65];
+    memset(req, 0xFF, sizeof(req));
+    octans_proto_build_royuan_fb(req);
+    ASSERT_EQ_INT(0x00, req[0]);
+    ASSERT_EQ_INT(0xFB, req[1]);
+    ASSERT_EQ_INT(0x00, req[2]);
+
+    /* 在线放电 90%（00 01 5A 00 01 00 01 ...） */
+    uint8_t fb_idle[65] = {0};
+    fb_idle[1] = 0x01; fb_idle[2] = 0x5A; fb_idle[4] = 0x01; fb_idle[6] = 0x01;
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_keyboard(fb_idle, sizeof(fb_idle), VAR_KB_ROYUAN_FB, 0u, &r));
+    ASSERT_EQ_INT(90, r.battery_percent);
+    ASSERT_EQ_INT(OCTANS_PWR_DISCHARGING, r.power_state);
+    ASSERT_EQ_INT(0, r.asleep);
+
+    /* 插线充电（00 01 5F 01 01 00 01 ...）：电量 95 + 充电位 */
+    uint8_t fb_charge[65] = {0};
+    fb_charge[1] = 0x01; fb_charge[2] = 0x5F; fb_charge[3] = 0x01; fb_charge[4] = 0x01; fb_charge[6] = 0x01;
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_royuan_fb(fb_charge, sizeof(fb_charge), &r));
+    ASSERT_EQ_INT(95, r.battery_percent);
+    ASSERT_EQ_INT(OCTANS_PWR_CHARGING, r.power_state);
+
+    /* 64B 无 report ID 回帧 */
+    uint8_t fb64[64] = {0};
+    fb64[0] = 0x01; fb64[1] = 0x37; fb64[3] = 0x01; fb64[5] = 0x01;
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_royuan_fb(fb64, sizeof(fb64), &r));
+    ASSERT_EQ_INT(55, r.battery_percent);
+    ASSERT_EQ_INT(OCTANS_PWR_DISCHARGING, r.power_state);
+
+    /* 键盘关机 / 链路断开（00 00 55 00 00 00 00 ...）：按休眠上报，保留缓存电量 */
+    uint8_t fb_link_down[65] = {0};
+    fb_link_down[2] = 0x55;
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(1, octans_proto_parse_royuan_fb(fb_link_down, sizeof(fb_link_down), &r));
+    ASSERT_EQ_INT(1, r.asleep);
+    ASSERT_EQ_INT(OCTANS_PWR_SLEEPING, r.power_state);
+    ASSERT_EQ_INT(85, r.battery_percent);
+
+    /* 全零帧（0xF7 在该接收器上恒回全零）必须被拒绝 */
+    uint8_t fb_zero[65] = {0};
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(0, octans_proto_parse_royuan_fb(fb_zero, sizeof(fb_zero), &r));
+    /* 锚点缺失的伪帧不得通过 */
+    uint8_t fb_fake[65] = {0};
+    fb_fake[1] = 0x01; fb_fake[2] = 0x64;
+    octans_reading_init(&r);
+    ASSERT_EQ_INT(0, octans_proto_parse_royuan_fb(fb_fake, sizeof(fb_fake), &r));
+
+    /* 独占的键盘集合必须仍能被该变体查询（其余变体继续跳过） */
+    memset(&info, 0, sizeof(info));
+    info.vid = 0x25A7u; info.pid = 0x2420u;
+    info.usage_page = 0x0001u; info.usage = 0x0006u;
+    info.interface_num = 0; info.feature_len = 65u; info.is_system_exclusive = 1;
+    ASSERT_EQ_INT((int)VAR_KB_ROYUAN_FB, first_matching_variant_info(&info));
+}
+
 static void test_v1232_fixes_and_adaptations(void) {
     octans_hid_info_t info;
     octans_proto_reading_t r;
@@ -5259,6 +5330,7 @@ int main(void) {
     test_v1230_no_channel_and_leobog_live();
     test_v1230_xiaomi_m002();
     test_v1232_fixes_and_adaptations();
+    test_v1233_royalaxe_r87();
 
     printf("test_engine: %d/%d assertions passed\n",
            g_tests_run - g_tests_failed, g_tests_run);

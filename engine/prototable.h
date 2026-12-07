@@ -129,6 +129,7 @@ typedef enum octans_proto_variant {
     VAR_KB_GANSS_GS3075T,
     VAR_KB_REDSQUARE,
     VAR_KB_EWEADN_S875,
+    VAR_KB_ROYUAN_FB,
     /* Independent */
     VAR_INDEP_VAXEE,
     VAR_INDEP_NZXT,
@@ -1188,6 +1189,19 @@ const proto_entry_t g_protocols[] = {
     OCTANS_PROTO("EWEADN", "EWEADN Smart875 (Wired)", 0x0C45, 0x8006, 0xFF68, 0x0061, -1,
      OCTANS_DEV_KEYBOARD, OCTANS_CONN_WIRED, FAM_KEYBOARD, VAR_KB_EWEADN_S875,
      TX_OUTPUT_INTR, 0x00, 65, 0x55, CURVE_NONE, PROTO_F_DRAIN_FIRST | PROTO_F_WIRED),
+    /* 御斧 ROYALAXE R87（荣源 yc300 三模机械键盘，键盘本体 3151:4007）。
+     * 随机附带的 2.4G 接收器是 25A7:2420「2.4G Wireless Device」：接收器本身**没有**
+     * 独立厂商集合（0xFFxx 集合 in=4/out=0/feature=0），状态通道挂在键盘集合 MI_00
+     * （0x0001:0x0006，65B Feature）上，opcode 0xFB 返回状态。2026-12-07 本机实测：
+     *   TX  00 FB 00 .. (65B Feature, report ID 0)
+     *   RX  00 01 5A 00 01 00 01 ..   在线，[2]=90%
+     *   RX  00 01 5F 01 01 00 01 ..   插线充电：电量 95、[3]=充电位
+     *   RX  00 00 55 00 00 00 00 ..   键盘关机 / 链路断开（缓存值仍在）
+     * 该接收器对 0xF7（荣源 dongle status）恒回全零，所以不能复用 VAR_KB_RONGYUAN_F7；
+     * 接收器 ID 25A7:2420 也是通用组合接收器号段，解析侧保留 [3]/[5] 两个锚点做严格校验。 */
+    OCTANS_PROTO("ROYALAXE", "ROYALAXE R87", 0x25A7, 0x2420, 0x0001, 0x0006, 0,
+     OCTANS_DEV_KEYBOARD, OCTANS_CONN_DONGLE_24G, FAM_KEYBOARD, VAR_KB_ROYUAN_FB,
+     TX_FEATURE, 0x00, 65, 0x01, CURVE_NONE, PROTO_F_FORCE_NAME),
     OCTANS_PROTO("AULA", "AULA F87 Pro V2 (Wired)", 0x38A6, 0xFFFF, 0x0000, 0x0061, -1,
      OCTANS_DEV_KEYBOARD, OCTANS_CONN_WIRED, FAM_INDEP, VAR_INDEP_AULA_KBD_AA,
      TX_OUTPUT_INTR, 0x00, 65, 0x55, CURVE_NONE, PROTO_F_DRAIN_FIRST | PROTO_F_WIRED),
