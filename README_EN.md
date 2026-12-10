@@ -17,7 +17,7 @@
   ·
   <b>English</b>
   ·
-  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip"><b>Download (v1.3.2)</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.3/Octans-v1.3.3-portable.zip"><b>Download (v1.3.3)</b></a>
   ·
   <a href="https://github.com/Trumangary/Octans-truman/releases">Releases</a>
   ·
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.2" src="https://img.shields.io/badge/download-v1.3.2-E05D44"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.3" src="https://img.shields.io/badge/download-v1.3.3-E05D44"></a>
   <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
@@ -52,6 +52,8 @@
 > 3. **ROYALAXE R87 tri-mode mechanical keyboard** support (RongYuan yc300 platform, 2.4G receiver `25A7:2420`, verified on real hardware).
 >
 > For the original project, official installer, and the complete device list, see [s0ng1v/Octans](https://github.com/s0ng1v/Octans). This fork remains GPL-3.0 and its source is published here.
+> **The auto-updater targets this repository only**: "Check for updates" reads `latest.json` and Releases from `Trumangary/Octans-truman` and no longer queries upstream `s0ng1v/Octans`. Upstream has shipped a v2.x official installer, and following its manifest would overwrite this fork's customisations, so the update channel is fully independent.
+
 
 ## Highlights
 
@@ -68,7 +70,7 @@ This fork ships a **portable ZIP** (extract and run, contains `Octans.exe` and `
 
 | Channel | Description | Link |
 |---|---|---|
-| **This fork v1.3.2 (portable, recommended)** | Includes Smart875 & ROYALAXE R87 support and the tray-icon battery gauge; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.2-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
+| **This fork v1.3.3 (portable, recommended)** | Includes Smart875 & ROYALAXE R87 support and the tray-icon battery gauge; Windows 10/11 x64, no installation needed | [Download Octans-v1.3.3-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.3/Octans-v1.3.3-portable.zip) · [All releases](https://github.com/Trumangary/Octans-truman/releases) |
 | **Upstream official installer** | Stock features (without this fork's additions), one-click install | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [AtomGit mirror](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **Tips**:
@@ -136,7 +138,7 @@ Requires Windows 10/11 and the LLVM-MinGW (UCRT) toolchain (plus Inno Setup 6 fo
 # Build CLI, run all 1940 unit tests, and build build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.2.exe, requires Inno Setup 6)
+# Build and package the Windows installer (outputs dist\Octans-Setup-v1.3.3.exe, requires Inno Setup 6)
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # Build and launch the hardware-free UI preview demo

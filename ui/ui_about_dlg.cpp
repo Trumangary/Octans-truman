@@ -207,7 +207,7 @@ static void RenderAboutToDC(AboutState &st, HDC target_dc) {
 
             /* Version / Author / License meta */
             b->SetColor(pal.text_secondary);
-            const wchar_t *meta1 = L"v" OCTANS_VERSION_WSTR L" \u00b7 \u4f5c\u8005 s0ng1v \u00b7 GPL-3.0";
+            const wchar_t *meta1 = L"v" OCTANS_VERSION_WSTR L" \u00b7 \u4e0a\u6e38 s0ng1v \u00b7 \u672c\u5206\u652f Trumangary \u00b7 GPL-3.0";
             rt->DrawText(meta1, static_cast<UINT32>(wcslen(meta1)), st.fmt_meta.Get(),
                          MakeRect(20.0f, 94.0f, st.logical_w - 20.0f, 114.0f), b.Get());
 
@@ -428,7 +428,7 @@ static DWORD WINAPI DownloadWorkerProc(LPVOID param) {
 }
 
 static void OpenReleasePage(const AboutState &st) {
-    const wchar_t *url = st.upd.page_cn[0] ? st.upd.page_cn : L"https://github.com/s0ng1v/Octans/releases/latest";
+    const wchar_t *url = st.upd.page_cn[0] ? st.upd.page_cn : L"https://github.com/Trumangary/Octans-truman/releases/latest";
     if (!st.upd.used_cn_mirror && st.upd.page_global[0]) {
         url = st.upd.page_global;
     }
@@ -494,7 +494,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                         if (st->upd.release_notes[0]) {
                             wcsncpy(st->detail_line, st->upd.release_notes, 255);
                         } else {
-                            wcscpy(st->detail_line, L"\u70b9\u51fb\u4e0b\u65b9\u6309\u94ae\u81ea\u52a8\u4e0b\u8f7d\u3001\u6821\u9a8c SHA256 \u5e76\u9759\u9ed8\u5347\u7ea7");
+                            wcscpy(st->detail_line, L"\u70b9\u51fb\u4e0b\u65b9\u6309\u94ae\u4e0b\u8f7d\u4fbf\u643a\u5305\u5e76\u6821\u9a8c SHA256\uff0c\u968f\u540e\u624b\u52a8\u89e3\u538b\u8986\u76d6");
                         }
                     } else {
                         st->phase = ABOUT_UP_TO_DATE;
@@ -521,7 +521,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                 } else {
                     st->phase = ABOUT_DOWNLOADING;
                     _snwprintf(st->status_line, 159, L"\u6b63\u5728\u4e0b\u8f7d\u65b0\u7248\u5b89\u88c5\u5305 %d%%", st->dl_percent);
-                    wcscpy(st->detail_line, L"\u4f18\u5148\u4f7f\u7528\u56fd\u5185 AtomGit \u955c\u50cf\uff0c\u5931\u8d25\u81ea\u52a8\u56de\u9000 GitHub");
+                    wcscpy(st->detail_line, L"更新源 Trumangary/Octans-truman \u00b7 raw \u2192 jsDelivr \u2192 Releases API");
                 }
                 RepaintAbout(*st);
             }
@@ -532,8 +532,21 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                 KillTimer(hwnd, TIMER_ABOUT_PULSE);
                 if (st->worker) { CloseHandle(st->worker); st->worker = nullptr; }
                 if (wp == 1 && st->downloaded_exe[0]) {
-                    st->phase = ABOUT_INSTALLING;
                     st->dl_percent = 100;
+                    /* 本分支分发便携 ZIP：不做静默安装，改为提示手动解压覆盖 */
+                    if (wcsstr(st->downloaded_exe, L".zip") != nullptr) {
+                        st->phase = ABOUT_INSTALLING;
+                        wcscpy(st->status_line, L"\u65b0\u7248\u4fbf\u643a\u5305\u5df2\u4e0b\u8f7d\u5e76\u901a\u8fc7\u6821\u9a8c");
+                        _snwprintf(st->detail_line, 255,
+                                   L"\u5df2\u4fdd\u5b58\u81f3 %ls \u00b7 \u89e3\u538b\u8986\u76d6\u539f\u7a0b\u5e8f\u76ee\u5f55\u540e\u91cd\u542f\u5373\u53ef",
+                                   st->downloaded_exe);
+                        st->detail_line[255] = L'\0';
+                        RepaintAbout(*st);
+                        UpdateWindow(hwnd);
+                        ShellExecuteW(nullptr, L"open", st->downloaded_exe, nullptr, nullptr, SW_SHOWNORMAL);
+                        return 0;
+                    }
+                    st->phase = ABOUT_INSTALLING;
                     wcscpy(st->status_line, L"\u6821\u9a8c\u901a\u8fc7\uff0c\u6b63\u5728\u542f\u52a8\u5347\u7ea7...");
                     wcscpy(st->detail_line, L"\u5b89\u88c5\u5b8c\u6210\u540e\u5c06\u81ea\u52a8\u6253\u5f00\u65b0\u7248 Octans");
                     RepaintAbout(*st);
@@ -567,7 +580,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                     if (st->phase == ABOUT_AVAILABLE || st->phase == ABOUT_ERROR) {
                         OpenReleasePage(*st);
                     } else {
-                        ShellExecuteW(nullptr, L"open", L"https://github.com/s0ng1v/Octans", nullptr, nullptr, SW_SHOWNORMAL);
+                        ShellExecuteW(nullptr, L"open", L"https://github.com/Trumangary/Octans-truman", nullptr, nullptr, SW_SHOWNORMAL);
                     }
                     return 0;
                 }
@@ -594,7 +607,7 @@ static LRESULT CALLBACK AboutSheetProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp
                     st->phase = ABOUT_CHECKING;
                     st->pulse_t = 0.0f;
                     wcscpy(st->status_line, L"\u6b63\u5728\u68c0\u6d4b\u66f4\u65b0...");
-                    wcscpy(st->detail_line, L"\u4f18\u5148\u8fde\u63a5\u56fd\u5185 AtomGit \u955c\u50cf\uff0c\u8d85\u65f6\u81ea\u52a8\u56de\u9000 GitHub");
+                    wcscpy(st->detail_line, L"\u8fde\u63a5 Trumangary/Octans-truman\uff0c\u8d85\u65f6\u81ea\u52a8\u56de\u9000 jsDelivr \u4e0e Releases API");
                     SetTimer(hwnd, TIMER_ABOUT_PULSE, 25, nullptr);
                     st->worker = CreateThread(nullptr, 0, CheckWorkerProc, st, 0, nullptr);
                     RepaintAbout(*st);
@@ -682,7 +695,7 @@ bool ShowAboutDialog(HWND owner, bool is_dark, const UpdateInfo *prefetched_upda
         if (st.upd.release_notes[0]) {
             wcsncpy(st.detail_line, st.upd.release_notes, 255);
         } else {
-            wcscpy(st.detail_line, L"\u70b9\u51fb\u4e0b\u65b9\u6309\u94ae\u81ea\u52a8\u4e0b\u8f7d\u3001\u6821\u9a8c SHA256 \u5e76\u9759\u9ed8\u5347\u7ea7");
+            wcscpy(st.detail_line, L"\u70b9\u51fb\u4e0b\u65b9\u6309\u94ae\u4e0b\u8f7d\u4fbf\u643a\u5305\u5e76\u6821\u9a8c SHA256\uff0c\u968f\u540e\u624b\u52a8\u89e3\u538b\u8986\u76d6");
         }
     } else {
         wcscpy(st.status_line, L"\u8f7b\u91cf\u539f\u751f Windows \u65e0\u7ebf\u5916\u8bbe\u7535\u91cf\u6258\u76d8");

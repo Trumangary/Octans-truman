@@ -17,7 +17,7 @@
   ·
   <a href="README_EN.md">English</a>
   ·
-  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip"><b>下载 v1.3.2</b></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/download/v1.3.3/Octans-v1.3.3-portable.zip"><b>下载 v1.3.3</b></a>
   ·
   <a href="https://github.com/Trumangary/Octans-truman/releases"><b>GitHub Releases</b></a>
   ·
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.2" src="https://img.shields.io/badge/download-v1.3.2-E05D44"></a>
+  <a href="https://github.com/Trumangary/Octans-truman/releases/latest"><img alt="Download v1.3.3" src="https://img.shields.io/badge/download-v1.3.3-E05D44"></a>
   <a href="https://github.com/s0ng1v/Octans"><img alt="Upstream s0ng1v/Octans" src="https://img.shields.io/badge/upstream-v1.2.32-6E7781"></a>
   <a href="LICENSE"><img alt="License GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-007EC6"></a>
   <img alt="Platform Windows 10/11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-007EC6">
@@ -45,13 +45,15 @@
 
 
 
-> **关于本仓库**：`Trumangary/Octans-truman` 是 **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)** 的个人修改分支（非官方、非商用），基线为上游 `v1.2.32`，在此基础上新增两项能力：
+> **关于本仓库**：`Trumangary/Octans-truman` 是 **[s0ng1v/Octans](https://github.com/s0ng1v/Octans)** 的个人修改分支（非官方、非商用），基线为上游 `v1.2.32`，在此基础上新增三项能力：
 >
 > 1. **前行者 EWEADN Smart875 机械键盘**支持（2.4G `0C45:FEFE` / 有线 `0C45:8006`）；
 > 2. **托盘图标电量进度条**：在托盘图标内以横向进度条直接显示电量，并按充放电状态着色。
 > 3. **御斧 ROYALAXE R87 三模机械键盘**支持（荣源 yc300 方案，2.4G 接收器 `25A7:2420`，实机测通）。
 >
 > 上游原版、官方安装程序与完整设备清单请以 [s0ng1v/Octans](https://github.com/s0ng1v/Octans) 为准。本分支遵循 GPL-3.0，源码同步公开于此仓库。
+> **自动更新仅指向本仓库**：程序内的「检查更新」只读取 `Trumangary/Octans-truman` 的 `latest.json` 与 Releases，不再查询上游 `s0ng1v/Octans`。上游已发布 v2.x 官方安装程序，若沿用上游清单，本分支的自定义特性会被官方版本覆盖，故更新通道已完全独立。
+
 
 ## 功能亮点
 
@@ -68,7 +70,7 @@
 
 | 下载通道 | 说明 | 地址 |
 |---|---|---|
-| **本分支 v1.3.2 便携版（推荐）** | 含 Smart875、御斧 ROYALAXE R87 支持与托盘图标电量进度条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.2-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
+| **本分支 v1.3.3 便携版（推荐）** | 含 Smart875、御斧 ROYALAXE R87 支持与托盘图标电量进度条；Windows 10/11 x64，解压即用 | [下载 Octans-v1.3.3-portable.zip](https://github.com/Trumangary/Octans-truman/releases/download/v1.3.3/Octans-v1.3.3-portable.zip) · [全部版本](https://github.com/Trumangary/Octans-truman/releases) |
 | **上游官方安装程序** | 原版功能（不含本分支新增特性），一键安装 | [Octans-Setup-v1.2.32.exe](https://github.com/s0ng1v/Octans/releases/latest) · [国内镜像 AtomGit](https://atomgit.com/gcw_dkdsv0bD/Octans/releases) |
 
 > **使用提示**：
@@ -136,7 +138,7 @@ tests/      协议解析、混淆表匹配、多端去重与 ABI 单元测试（
 # 一键编译命令行工具、运行 1940 项单元测试并构建 build\Octans.exe
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 
-# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.2.exe，需 Inno Setup 6）
+# 一键构建并打包为 Windows 安装程序（输出 dist\Octans-Setup-v1.3.3.exe，需 Inno Setup 6）
 powershell -ExecutionPolicy Bypass -File .\installer\package.ps1
 
 # 单独编译并预览无硬件 UI Demo

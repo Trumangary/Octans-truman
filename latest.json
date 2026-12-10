@@ -1,9 +1,9 @@
 {
-  "version": "1.3.2",
-  "notes": "v1.3.2（本分支 · Trumangary/Octans-truman）：新增御斧 ROYALAXE R87 三模机械键盘（荣源 yc300 方案）支持 —— 其随机附带的 2.4G 接收器（25A7:2420，产品串为无意义的「2.4G Wireless Device」）把电量状态挂在键盘集合的 65B Feature 上，opcode 0xFB 返回电量百分比、充电位与链路状态，关机后按休眠显示缓存电量；该集合被 Windows kbdclass 独占，已按 access=0 句柄读取的方式适配。本版本已在本机 R87 上实测：充电 95%、放电 85%、关机休眠均正常。其余变更：单元测试增至 1940 项断言。本分支发布为免安装便携版 ZIP，不含安装程序。",
-  "sha256": "D88BCB0380B1A7EA44ADFAB802BE781145C794487FFDED78CB5724C5D711D2F6",
-  "download_cn": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip",
-  "download_global": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.2/Octans-v1.3.2-portable.zip",
+  "version": "1.3.3",
+  "notes": "v1.3.3（本分支 · Trumangary/Octans-truman）：自动更新通道完全独立于上游。程序内「检查更新」此前读取 s0ng1v/Octans 与 AtomGit 镜像清单，而上游已发布 v2.x 官方安装程序，沿用该清单会把本分支的自定义托盘样式覆盖为官方版本。本版将更新源改为本仓库，回退顺序为 raw latest.json → jsDelivr CDN → Releases REST API，三处均指向 Trumangary/Octans-truman。同时适配便携分发形态：下载产物后缀按清单地址识别（.zip 便携包 / .exe 安装程序），便携包下载并通过 SHA256 校验后不再调用静默安装，改为打开文件并提示解压覆盖。关于对话框显示「上游 s0ng1v · 本分支 Trumangary」，项目主页按钮指向本仓库。本版含 v1.3.2 的御斧 ROYALAXE R87 三模键盘（荣源 yc300 方案，2.4G 接收器 25A7:2420）支持与 v1.3.1 的 Gauge 托盘电量进度条，单元测试 1940 项断言全部通过。",
+  "sha256": "EEC0E367D9555ECA81567C9EE35C5B1694746F8946C2E0C93BAD084C4C6415A1",
+  "download_cn": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.3/Octans-v1.3.3-portable.zip",
+  "download_global": "https://github.com/Trumangary/Octans-truman/releases/download/v1.3.3/Octans-v1.3.3-portable.zip",
   "page_cn": "https://github.com/Trumangary/Octans-truman/releases",
   "page_global": "https://github.com/Trumangary/Octans-truman/releases/latest"
 }

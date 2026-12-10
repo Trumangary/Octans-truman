@@ -32,7 +32,7 @@ uint64_t GetCurrentUnixTimeSec();
 typedef void (*UpdateProgressFn)(int percent, bool verifying_sha, void *user_ctx);
 
 /* Blocking download + SHA256 verification (bcrypt.dll dynamically loaded on demand).
- * Tries AtomGit CN mirror first, falls back to GitHub. Returns true when verified .exe is ready. */
+ * Tries the fork's own manifest sources (raw -> jsDelivr -> Releases API). Returns true when verified. */
 bool DownloadAndVerifyInstallerSync(
     const UpdateInfo &info,
     UpdateProgressFn cb,

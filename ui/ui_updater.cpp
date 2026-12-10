@@ -5,13 +5,14 @@
 
 namespace octans_ui {
 
-/* Default dual-source update endpoints (CN fast AtomGit primary + GitHub fallback) */
-static constexpr const wchar_t *kUrlAtomGitApi     = L"https://atomgit.com/api/v5/repos/gcw_dkdsv0bD/Octans/releases/latest";
-static constexpr const wchar_t *kUrlManifestCn     = L"https://raw.atomgit.com/gcw_dkdsv0bD/Octans/raw/main/latest.json";
-static constexpr const wchar_t *kUrlManifestGlobal = L"https://raw.githubusercontent.com/s0ng1v/Octans/main/latest.json";
-static constexpr const wchar_t *kUrlGithubApi      = L"https://api.github.com/repos/s0ng1v/Octans/releases/latest";
-static constexpr const wchar_t *kDefaultPageCn     = L"https://atomgit.com/gcw_dkdsv0bD/Octans/releases";
-static constexpr const wchar_t *kDefaultPageGlobal = L"https://github.com/s0ng1v/Octans/releases/latest";
+/* 更新源：仅指向本分支自有仓库 Trumangary/Octans-truman。
+ * 不再包含上游 s0ng1v/Octans 与 AtomGit 镜像 —— 上游已发布 v2.x 官方安装程序，
+ * 若沿用上游清单，本分支的自定义特性会被官方版本覆盖。
+ * 回退顺序：raw 主源 → jsDelivr CDN（国内可达性较好）→ Releases REST API。 */
+static constexpr const wchar_t *kUrlManifestPrimary = L"https://raw.githubusercontent.com/Trumangary/Octans-truman/main/latest.json";
+static constexpr const wchar_t *kUrlManifestCdn     = L"https://cdn.jsdelivr.net/gh/Trumangary/Octans-truman@main/latest.json";
+static constexpr const wchar_t *kUrlReleaseApi      = L"https://api.github.com/repos/Trumangary/Octans-truman/releases/latest";
+static constexpr const wchar_t *kDefaultPage        = L"https://github.com/Trumangary/Octans-truman/releases/latest";
 
 /* ============================================================================
  * Minimal WinHTTP & CNG BCrypt Dynamic Bindings (ZERO static DLL imports!)
@@ -553,8 +554,8 @@ static void ExtractSha256FromDigestField(const char *obj_start, char out_sha[65]
 bool CheckForUpdatesSync(UpdateInfo *out) {
     if (!out) return false;
     *out = {};
-    wcsncpy(out->page_cn, kDefaultPageCn, 255);
-    wcsncpy(out->page_global, kDefaultPageGlobal, 255);
+    wcsncpy(out->page_cn, kDefaultPage, 255);
+    wcsncpy(out->page_global, kDefaultPage, 255);
 
     WinHttpApi api;
     if (!api.Load()) {
@@ -575,30 +576,21 @@ bool CheckForUpdatesSync(UpdateInfo *out) {
 
     bool fetched = false;
     bool is_release_api = false;
-    bool is_atomgit_api = false;
 
-    /* 1. Primary: AtomGit public v5 Releases API (fast in China, no login, no 403) */
-    if (HttpGetToBuffer(api, kUrlAtomGitApi, body, kManifestBufCap, nullptr) && strstr(body, "\"tag_name\"")) {
-        fetched = true;
-        is_release_api = true;
-        is_atomgit_api = true;
-        out->used_cn_mirror = true;
-    }
-    /* 2. Secondary CN: AtomGit raw latest.json */
-    if (!fetched && HttpGetToBuffer(api, kUrlManifestCn, body, kManifestBufCap, nullptr) && strstr(body, "\"version\"")) {
-        fetched = true;
-        out->used_cn_mirror = true;
-    }
-    /* 3. Tertiary Global: GitHub raw latest.json */
-    if (!fetched && HttpGetToBuffer(api, kUrlManifestGlobal, body, kManifestBufCap, nullptr) && strstr(body, "\"version\"")) {
+    /* 1. 主源：本仓库 main 分支 latest.json（raw） */
+    if (HttpGetToBuffer(api, kUrlManifestPrimary, body, kManifestBufCap, nullptr) && strstr(body, "\"version\"")) {
         fetched = true;
         out->used_cn_mirror = false;
     }
-    /* 4. Quaternary Global: GitHub Releases REST API */
-    if (!fetched && HttpGetToBuffer(api, kUrlGithubApi, body, kManifestBufCap, nullptr) && strstr(body, "\"tag_name\"")) {
+    /* 2. 备用：jsDelivr CDN，国内可达性优于 raw.githubusercontent.com */
+    if (!fetched && HttpGetToBuffer(api, kUrlManifestCdn, body, kManifestBufCap, nullptr) && strstr(body, "\"version\"")) {
+        fetched = true;
+        out->used_cn_mirror = true;
+    }
+    /* 3. 备用：本仓库 Releases REST API */
+    if (!fetched && HttpGetToBuffer(api, kUrlReleaseApi, body, kManifestBufCap, nullptr) && strstr(body, "\"tag_name\"")) {
         fetched = true;
         is_release_api = true;
-        is_atomgit_api = false;
         out->used_cn_mirror = false;
     }
 
@@ -626,21 +618,16 @@ bool CheckForUpdatesSync(UpdateInfo *out) {
     } else {
         JsonExtractString(body, "tag_name", ver, sizeof(ver));
         JsonExtractString(body, "body", notes_raw, kNotesRawCap);
-        if (!is_atomgit_api) {
-            JsonExtractString(body, "html_url", pg_gl, sizeof(pg_gl));
-        }
-        /* Find first .exe browser_download_url inside assets and its sha256 digest */
+        JsonExtractString(body, "html_url", pg_gl, sizeof(pg_gl));
+        /* 取首个 .exe 或 .zip 资产的 browser_download_url 及其 sha256 digest；
+         * 本分支只发布便携 ZIP，故匹配范围必须包含 .zip。 */
         const char *assets_pos = strstr(body, "\"assets\"");
         const char *scan = assets_pos ? assets_pos : body;
         while ((scan = strstr(scan, "\"browser_download_url\"")) != nullptr) {
             char cand[256] = {};
             if (JsonExtractString(scan, "browser_download_url", cand, sizeof(cand))) {
-                if (strstr(cand, ".exe") != nullptr) {
-                    if (is_atomgit_api) {
-                        strncpy(dl_cn, cand, sizeof(dl_cn) - 1);
-                    } else {
-                        strncpy(dl_gl, cand, sizeof(dl_gl) - 1);
-                    }
+                if (strstr(cand, ".zip") != nullptr || strstr(cand, ".exe") != nullptr) {
+                    strncpy(dl_gl, cand, sizeof(dl_gl) - 1);
                     ExtractSha256FromDigestField(scan, sha);
                     break;
                 }
@@ -662,10 +649,10 @@ bool CheckForUpdatesSync(UpdateInfo *out) {
     while (*clean_v == 'v' || *clean_v == 'V') ++clean_v;
     strncpy(out->latest_version, clean_v, sizeof(out->latest_version) - 1);
 
-    /* Ensure global GitHub URL fallback exists when fetched from AtomGit API */
-    if (is_atomgit_api && !dl_gl[0]) {
+    /* 清单缺下载地址时，按本仓库命名规范补全（便携 ZIP） */
+    if (!dl_gl[0] && !dl_cn[0]) {
         _snprintf(dl_gl, sizeof(dl_gl) - 1,
-                  "https://github.com/s0ng1v/Octans/releases/download/v%s/Octans-Setup-v%s.exe",
+                  "https://github.com/Trumangary/Octans-truman/releases/download/v%s/Octans-v%s-portable.zip",
                   out->latest_version, out->latest_version);
         dl_gl[sizeof(dl_gl) - 1] = '\0';
     }
@@ -707,10 +694,17 @@ bool DownloadAndVerifyInstallerSync(
 
     wchar_t ver_w[32] = {};
     Utf8ToWide(info.latest_version[0] ? info.latest_version : "latest", ver_w, 32);
-    _snwprintf(out_exe_path, out_cap - 1, L"%lsOctans-Setup-v%ls.exe", tmp_dir, ver_w);
+    /* 产物后缀由清单中的下载地址决定：.zip 为便携包，.exe 为安装程序 */
+    const bool portable = (info.download_cn[0] && wcsstr(info.download_cn, L".zip") != nullptr) ||
+                          (info.download_global[0] && wcsstr(info.download_global, L".zip") != nullptr);
+    if (portable) {
+        _snwprintf(out_exe_path, out_cap - 1, L"%lsOctans-v%ls-portable.zip", tmp_dir, ver_w);
+    } else {
+        _snwprintf(out_exe_path, out_cap - 1, L"%lsOctans-Setup-v%ls.exe", tmp_dir, ver_w);
+    }
     out_exe_path[out_cap - 1] = L'\0';
 
-    /* Try CN AtomGit mirror first, then fallback to GitHub */
+    /* 先试清单 download_cn，再回退 download_global */
     bool dl_ok = false;
     if (info.download_cn[0]) {
         dl_ok = HttpDownloadToFile(api, info.download_cn, out_exe_path, cb, user_ctx);
